@@ -131,18 +131,19 @@ public class MainActivity extends AppCompatActivity {
         Cursor cursor = database.rawQuery("SELECT * FROM User WHERE ID_User = ?",
                 new String[]{DB.iduser});
         if (cursor.moveToFirst()) {
-            String idUser = cursor.getString(0);
-            String hoTen = cursor.getString(1);
-            int point = cursor.getInt(2);
-            String email = cursor.getString(3);
-            String sdt = cursor.getString(4);
-            int role = cursor.getInt(5);
-            user = new User(idUser, hoTen, point, email, sdt, role);
+            String idUser = cursor.getString(cursor.getColumnIndexOrThrow("ID_User"));
+            String lastName = cursor.getString(cursor.getColumnIndexOrThrow("LastName"));
+            String firstName = cursor.getString(cursor.getColumnIndexOrThrow("FirstName"));
+            int point = cursor.getInt(cursor.getColumnIndexOrThrow("Point"));
+            String email = cursor.getString(cursor.getColumnIndexOrThrow("Email"));
+            String sdt = cursor.getString(cursor.getColumnIndexOrThrow("SDT"));
+            int role = cursor.getInt(cursor.getColumnIndexOrThrow("Role"));
+            user = new User(idUser, lastName, firstName, point, email, sdt, role);
         } else {
             FirebaseUser firebaseUser = FirebaseAuth.getInstance().getCurrentUser();
             String email = firebaseUser != null && firebaseUser.getEmail() != null
                     ? firebaseUser.getEmail() : "";
-            user = new User(DB.iduser, "Bạn", 0, email, "", 1);
+            user = new User(DB.iduser, "", "Bạn", 0, email, "", 1);
         }
         cursor.close();
     }

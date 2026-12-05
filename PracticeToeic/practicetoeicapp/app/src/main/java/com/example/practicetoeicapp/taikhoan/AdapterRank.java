@@ -37,7 +37,7 @@ public class AdapterRank extends RecyclerView.Adapter<AdapterRank.MyViewHolder> 
     public void onBindViewHolder(@NonNull @NotNull MyViewHolder holder, int position) {
         UserRanking userRanking = list.get(position);
         holder.email.setText(userRanking.getEmail());
-        holder.hoTen.setText(userRanking.getHoTen());
+        holder.fullName.setText(userRanking.getFullName());
         holder.point.setText(userRanking.getPoint()+"");
 
 
@@ -49,13 +49,13 @@ public class AdapterRank extends RecyclerView.Adapter<AdapterRank.MyViewHolder> 
     }
 
     public  static class MyViewHolder extends RecyclerView.ViewHolder{
-        TextView email,hoTen,point,sdt;
+        TextView email,fullName,point;
 
         public MyViewHolder(@NonNull @NotNull View itemView) {
             super(itemView);
 
             email = itemView.findViewById(R.id.tvemailrank);
-            hoTen = itemView.findViewById(R.id.tvhotenrank);
+            fullName = itemView.findViewById(R.id.tvRankFullName);
             point = itemView.findViewById(R.id.tvpointrank);
 
 
