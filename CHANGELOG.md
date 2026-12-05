@@ -2,6 +2,30 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.2.0](https://github.com/Mr-1504/english-mastery/compare/v1.1.1...v1.2.0) (2026-12-05)
+
+
+### Features
+
+* create bug_report.yml ([c47da7d](https://github.com/Mr-1504/english-mastery/commit/c47da7d507070e71574c2f2bc4b896dc3b28e95d))
+* create sync-project-fields.yml ([82f3b01](https://github.com/Mr-1504/english-mastery/commit/82f3b0152039d140e3578eb07658b0a9cf7bc904))
+* create task.yml ([7afc38c](https://github.com/Mr-1504/english-mastery/commit/7afc38c5164ca816f8258480db8e0c772b735006))
+* tách riêng họ và tên người dùng ([19fd1f0](https://github.com/Mr-1504/english-mastery/commit/19fd1f0acd6ec945d0b2ec95d4371800b6895959))
+
+
+### Bug Fixes
+
+* restore home tab navigation from shortcuts ([c209ef2](https://github.com/Mr-1504/english-mastery/commit/c209ef2c57f432d259055c4a17f1adcd3c21b747))
+* update sub title ([7b25cde](https://github.com/Mr-1504/english-mastery/commit/7b25cde6b87be9008dee5cf8a46432222c9e6533))
+
+
+### Chores
+
+* merge release into main ([af419d4](https://github.com/Mr-1504/english-mastery/commit/af419d420e6c400bb973527a473c06d62ab22ef1))
+* migrate GitHub Actions field sync to issue fields ([27e57a5](https://github.com/Mr-1504/english-mastery/commit/27e57a5e51516c79305b0e4f16d3aa187ae80d27))
+* simplify issue templates and relax required fields ([2c41d90](https://github.com/Mr-1504/english-mastery/commit/2c41d908d30e1c7a96a0577df4ec271ba134c113))
+* update issue templates and auto-sync project fields ([0e8b69b](https://github.com/Mr-1504/english-mastery/commit/0e8b69bee6abb704ffc146b8bdc61050c0b844c5))
+
 ## [1.1.1](https://github.com/Mr-1504/english-mastery/compare/v1.1.0...v1.1.1) (2026-11-17)
 
 

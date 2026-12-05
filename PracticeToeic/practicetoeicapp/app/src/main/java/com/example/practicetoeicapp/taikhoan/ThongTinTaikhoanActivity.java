@@ -39,7 +39,7 @@ public class ThongTinTaikhoanActivity extends AppCompatActivity {
     DatabaseAccess DB;
     SQLiteDatabase database;
     ImageView imghome, imageViewProfile;
-    EditText tvHoten,tvEmail,tvSdt;
+    EditText tvLastName, tvFirstName, tvEmail, tvSdt;
     TextView tvtaikhoan, tvTen,tvPoint;
     Button btnCapNhat;
     String iduser;
@@ -91,7 +91,8 @@ public class ThongTinTaikhoanActivity extends AppCompatActivity {
     }
     private void AnhXa()
     {
-        tvHoten = findViewById(R.id.textIntEdtHoten);
+        tvLastName = findViewById(R.id.textIntEdtLastName);
+        tvFirstName = findViewById(R.id.textIntEdtFirstName);
         tvEmail = findViewById(R.id.textIntEdtEmail);
         tvSdt = findViewById(R.id.textIntEdtSdt);
         tvtaikhoan = findViewById(R.id.tVusername);
@@ -107,14 +108,15 @@ public class ThongTinTaikhoanActivity extends AppCompatActivity {
     }
     private void CapNhatThongTin()
     {
-        String hoten = tvHoten.getText().toString().trim();
+        String lastName = tvLastName.getText().toString().trim();
+        String firstName = tvFirstName.getText().toString().trim();
         String sdt = tvSdt.getText().toString().trim();
-        if(hoten.isEmpty() || sdt.isEmpty())
+        if(lastName.isEmpty() || firstName.isEmpty() || sdt.isEmpty())
         {
             UiFeedback.showTransient(this, getString(R.string.account_update_error), false);
         }
         else{
-            Boolean checkupdate = DB.capnhatthongtin(DB.iduser,hoten,sdt);
+            Boolean checkupdate = DB.capnhatthongtin(DB.iduser, lastName, firstName, sdt);
             if(checkupdate == true)
             {
                 UiFeedback.showTransient(this, getString(R.string.account_update_success), true);
@@ -126,9 +128,9 @@ public class ThongTinTaikhoanActivity extends AppCompatActivity {
 
     }
     private void TruyenThongTin(){
-        //Truyền thông tin
-        tvHoten.setText(user.getHoTen());
-        tvTen.setText(user.getHoTen());
+        tvLastName.setText(user.getLastName());
+        tvFirstName.setText(user.getFirstName());
+        tvTen.setText(user.getFullName());
         tvtaikhoan.setText(user.getEmail());
         tvPoint.setText(String.valueOf(user.getPoint()));
         tvEmail.setText(user.getEmail());
@@ -142,13 +144,14 @@ public class ThongTinTaikhoanActivity extends AppCompatActivity {
         Cursor cursor = database.rawQuery("SELECT * FROM User WHERE ID_User = ?",new String[]{String.valueOf(DB.iduser)});
         try {
             if (cursor.moveToNext()) {
-                String Iduser = cursor.getString(0);
-                String HoTen = cursor.getString(1);
-                int Point = cursor.getInt(2);
-                String Email = cursor.getString(3);
-                String SDT = cursor.getString(4);
-                int Role = cursor.getInt(5);
-                user = new User(Iduser, HoTen, Point, Email, SDT, Role);
+                String Iduser = cursor.getString(cursor.getColumnIndexOrThrow("ID_User"));
+                String lastName = cursor.getString(cursor.getColumnIndexOrThrow("LastName"));
+                String firstName = cursor.getString(cursor.getColumnIndexOrThrow("FirstName"));
+                int Point = cursor.getInt(cursor.getColumnIndexOrThrow("Point"));
+                String Email = cursor.getString(cursor.getColumnIndexOrThrow("Email"));
+                String SDT = cursor.getString(cursor.getColumnIndexOrThrow("SDT"));
+                int Role = cursor.getInt(cursor.getColumnIndexOrThrow("Role"));
+                user = new User(Iduser, lastName, firstName, Point, Email, SDT, Role);
 
                 TruyenThongTin();
             }

@@ -2,7 +2,8 @@ package com.example.practicetoeicapp.taikhoan;
 
 public class User {
     private String iduser;
-    private String HoTen;
+    private String lastName;
+    private String firstName;
     private int Point;
     private String Email;
     private String SDT;
@@ -10,12 +11,12 @@ public class User {
     private String avatarUrl;
 
     public User() {
-        //Nhận data từ Firebase
     }
 
-    public User(String iduser, String hoTen, int point, String email, String SDT, int role) {
+    public User(String iduser, String lastName, String firstName, int point, String email, String SDT, int role) {
         this.iduser = iduser;
-        HoTen = hoTen;
+        this.lastName = lastName;
+        this.firstName = firstName;
         Point = point;
         Email = email;
         this.SDT = SDT;
@@ -30,12 +31,26 @@ public class User {
         this.iduser = iduser;
     }
 
-    public String getHoTen() {
-        return HoTen;
+    public String getLastName() {
+        return lastName;
     }
 
-    public void setHoTen(String hoTen) {
-        HoTen = hoTen;
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    public String getFullName() {
+        String last = lastName == null ? "" : lastName.trim();
+        String first = firstName == null ? "" : firstName.trim();
+        return (last + " " + first).trim();
     }
 
     public int getPoint() {

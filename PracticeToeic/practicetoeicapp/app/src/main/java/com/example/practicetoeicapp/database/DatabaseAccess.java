@@ -48,12 +48,13 @@ public class DatabaseAccess {
             this.db.close();
         }
     }
-    public Boolean insertData(String iduser,String hoten, String email,String sdt,int diem, int role)
+    public Boolean insertData(String iduser, String lastName, String firstName, String email, String sdt, int diem, int role)
     {
         db = openHelper.getWritableDatabase();
         ContentValues contentValues = new ContentValues();
         contentValues.put("ID_User",iduser);
-        contentValues.put("HoTen",hoten);
+        contentValues.put("LastName", lastName);
+        contentValues.put("FirstName", firstName);
         contentValues.put("Point",diem);
         contentValues.put("Email",email);
         contentValues.put("SDT",sdt);
@@ -71,44 +72,38 @@ public class DatabaseAccess {
     {
         db = openHelper.getWritableDatabase();
         Cursor cursor = db.rawQuery("Select * from User where Email = ?", new String[]{email});
-        if(cursor.getCount() >0)
-        {
-            return  true;
-        }
-        else
-        {
-            return false;
-        }
+        boolean exists = cursor.getCount() > 0;
+        cursor.close();
+        return exists;
 
     }
 
     public void CapNhatUser(String iduser) {
 
-        //Kiểm tra xem dữ liệu đã có trong SQLite chưa
         db = openHelper.getWritableDatabase();
-        //Lấy dữ liệu từ Firebase xuống
         rootNode = FirebaseDatabase.getInstance();
         userref = rootNode.getReference("User").child(iduser);
         Cursor cursor = db.rawQuery("Select * from User where ID_User = ?", new String[]{iduser});
         if(cursor.getCount() >0)
         {
-            //Cập Nhật User từ FireBase
-            //TH1: Đã có dữ liệu ở SQLite
             userref.addValueEventListener(new ValueEventListener() {
                 @Override
                 public void onDataChange(DataSnapshot dataSnapshot) {
                     user = (Map<String, String>) dataSnapshot.getValue();
                     diem = (Map<String, Long>) dataSnapshot.getValue();
                     role = (Map<String, Long>) dataSnapshot.getValue();
+                    if (user == null || diem == null || role == null) {
+                        return;
+                    }
                     db = openHelper.getWritableDatabase();
                     ContentValues contentValues = new ContentValues();
-                    contentValues.put("HoTen",user.get("hoTen"));
+                    contentValues.put("LastName", user.get("lastName"));
+                    contentValues.put("FirstName", user.get("firstName"));
                     int Point = diem.get("point").intValue();
                     contentValues.put("Point", Point);
                     contentValues.put("SDT",user.get("sdt"));
                     int Role = role.get("role").intValue();
                     contentValues.put("Role", Role);
-                    //db.rawQuery("Select * from User where ID_User = ?", new String[]{iduser});
                     db.update("User",contentValues,"ID_User = ?", new String[]{iduser});
                 }
 
@@ -120,8 +115,6 @@ public class DatabaseAccess {
         }
         else
         {
-            //Cập Nhật User từ FireBase
-            //TH2: Chưa có dữ liệu ở SQLite
             rootNode = FirebaseDatabase.getInstance();
             userref = rootNode.getReference("User").child(iduser);
 
@@ -131,11 +124,15 @@ public class DatabaseAccess {
                     user = (Map<String, String>) dataSnapshot.getValue();
                     diem = (Map<String, Long>) dataSnapshot.getValue();
                     role = (Map<String, Long>) dataSnapshot.getValue();
+                    if (user == null || diem == null || role == null) {
+                        return;
+                    }
                     db = openHelper.getWritableDatabase();
 
                     ContentValues contentValues = new ContentValues();
                     contentValues.put("ID_User",iduser);
-                    contentValues.put("HoTen",user.get("hoTen"));
+                    contentValues.put("LastName", user.get("lastName"));
+                    contentValues.put("FirstName", user.get("firstName"));
                     int Point = diem.get("point").intValue();
                     contentValues.put("Point", Point);
                     contentValues.put("Email",user.get("email"));
@@ -151,23 +148,27 @@ public class DatabaseAccess {
                 }
             });
         }
+        cursor.close();
     }
 
-    public Boolean capnhatthongtin(String iduser, String hoten,String sdt){
+    public Boolean capnhatthongtin(String iduser, String lastName, String firstName, String sdt){
         rootNode = FirebaseDatabase.getInstance();
         userref = rootNode.getReference("User").child(iduser);
 
-        userref.child("hoTen").setValue(hoten);
+        userref.child("lastName").setValue(lastName);
+        userref.child("firstName").setValue(firstName);
         userref.child("sdt").setValue(sdt);
 
 
         db = openHelper.getWritableDatabase();
         ContentValues contentValues = new ContentValues();
-        contentValues.put("HoTen",hoten);
+        contentValues.put("LastName", lastName);
+        contentValues.put("FirstName", firstName);
         contentValues.put("SDT",sdt);
         Cursor cursor = db.rawQuery("Select * from User where ID_User = ?", new String[]{iduser});
         if(cursor.getCount()>0) {
             long result = db.update("User",contentValues,"ID_User = ?", new String[]{iduser});
+            cursor.close();
             if(result==-1) {
                 return false;
             }
@@ -176,6 +177,7 @@ public class DatabaseAccess {
             }
         }
         else {
+            cursor.close();
             return  false;
         }
     }

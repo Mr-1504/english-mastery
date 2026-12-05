@@ -117,12 +117,12 @@ public class AdminActivity extends AppCompatActivity {
     }
 
     private void showGreeting() {
-        String name = user.getHoTen();
+        String name = user.getFirstName();
         if (name == null || name.trim().isEmpty()) {
             name = getString(R.string.admin_role_chip);
         }
-        tvAdminGreeting.setText(getString(R.string.admin_greeting, name));
-        tvAdminAvatar.setText(name.substring(0, 1).toUpperCase(Locale.getDefault()));
+        tvAdminGreeting.setText(getString(R.string.admin_greeting, name.trim()));
+        tvAdminAvatar.setText(name.trim().substring(0, 1).toUpperCase(Locale.getDefault()));
     }
 
     private void showRoleDenied() {
@@ -166,12 +166,13 @@ public class AdminActivity extends AppCompatActivity {
                 return false;
             }
             user = new User(
-                    cursor.getString(0),
-                    cursor.getString(1),
-                    cursor.getInt(2),
-                    cursor.getString(3),
-                    cursor.getString(4),
-                    cursor.getInt(5));
+                    cursor.getString(cursor.getColumnIndexOrThrow("ID_User")),
+                    cursor.getString(cursor.getColumnIndexOrThrow("LastName")),
+                    cursor.getString(cursor.getColumnIndexOrThrow("FirstName")),
+                    cursor.getInt(cursor.getColumnIndexOrThrow("Point")),
+                    cursor.getString(cursor.getColumnIndexOrThrow("Email")),
+                    cursor.getString(cursor.getColumnIndexOrThrow("SDT")),
+                    cursor.getInt(cursor.getColumnIndexOrThrow("Role")));
             return true;
         }
     }
