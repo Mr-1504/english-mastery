@@ -26,7 +26,7 @@ import com.google.firebase.database.FirebaseDatabase;
 public class SignupActivity extends AppCompatActivity {
 
     TextView tvDangNhap;
-    EditText edtHoTen,edtEmail,edtSdt,edtMatKhau,edtXacNhan;
+    EditText edtLastName, edtFirstName, edtEmail, edtSdt, edtMatKhau, edtXacNhan;
     Button btnSignUp;
     FirebaseAuth mAuth;
 
@@ -55,13 +55,14 @@ public class SignupActivity extends AppCompatActivity {
         btnSignUp.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                String hoten = edtHoTen.getText().toString().trim();
+                String lastName = edtLastName.getText().toString().trim();
+                String firstName = edtFirstName.getText().toString().trim();
                 String email = edtEmail.getText().toString().trim();
                 String sdt = edtSdt.getText().toString().trim();
                 String matkhau = edtMatKhau.getText().toString().trim();
                 String xacnhanmatkhau = edtXacNhan.getText().toString().trim();
 
-                if(hoten.equals("")||email.equals("")||sdt.equals("")||matkhau.equals(""))
+                if(lastName.equals("") || firstName.equals("") || email.equals("") || sdt.equals("") || matkhau.equals(""))
                 {
                     UiFeedback.showTransient(SignupActivity.this,
                             getString(R.string.auth_signup_required), false);
@@ -81,13 +82,12 @@ public class SignupActivity extends AppCompatActivity {
                                         {
                                             if (task.isSuccessful()) {
                                                 DB.open();
-                                                Boolean insert = DB.insertData(mAuth.getCurrentUser().getUid(),hoten,email,sdt,0, 1);
+                                                Boolean insert = DB.insertData(mAuth.getCurrentUser().getUid(), lastName, firstName, email, sdt, 0, 1);
                                                 DB.close();
 
-                                                // if the user created intent to login activity
                                                 rootNode= FirebaseDatabase.getInstance();
                                                 reference= rootNode.getReference("User");
-                                                User newuser = new User(mAuth.getCurrentUser().getUid(), hoten,0,email,sdt, 1);
+                                                User newuser = new User(mAuth.getCurrentUser().getUid(), lastName, firstName, 0, email, sdt, 1);
                                                 reference.child(FirebaseAuth.getInstance().getCurrentUser().getUid()).setValue(newuser);
 
                                                 UiFeedback.dismiss(loadingDialog);
@@ -132,7 +132,8 @@ public class SignupActivity extends AppCompatActivity {
     private void AnhXa()
     {
         tvDangNhap = (TextView) findViewById(R.id.textView_login);
-        edtHoTen = (EditText) findViewById(R.id.editTextEmailNav);
+        edtLastName = (EditText) findViewById(R.id.editTextLastName);
+        edtFirstName = (EditText) findViewById(R.id.editTextFirstName);
         edtEmail = (EditText) findViewById(R.id.editTextEmail);
         edtSdt = (EditText) findViewById(R.id.editTextSdt);
         edtMatKhau= (EditText) findViewById(R.id.editTextMatKhau);

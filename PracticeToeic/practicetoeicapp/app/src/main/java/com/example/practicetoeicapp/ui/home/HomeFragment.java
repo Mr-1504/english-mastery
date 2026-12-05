@@ -12,7 +12,6 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
-import androidx.navigation.fragment.NavHostFragment;
 
 import com.bumptech.glide.Glide;
 import com.example.practicetoeicapp.R;
@@ -20,6 +19,7 @@ import com.example.practicetoeicapp.database.Database;
 import com.example.practicetoeicapp.database.DatabaseAccess;
 import com.example.practicetoeicapp.hoctuvung.HocTuVungActivity;
 import com.example.practicetoeicapp.taikhoan.RankingActivity;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
@@ -49,14 +49,12 @@ public class HomeFragment extends Fragment {
         imgAvatar = root.findViewById(R.id.imgAvatar);
         tvPoint = root.findViewById(R.id.tvPoint);
 
-        root.findViewById(R.id.btnStartPractice).setOnClickListener(v ->
-                NavHostFragment.findNavController(HomeFragment.this).navigate(R.id.nav_practice));
+        root.findViewById(R.id.btnStartPractice).setOnClickListener(v -> selectBottomTab(R.id.nav_practice));
         root.findViewById(R.id.cardVocabulary).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), HocTuVungActivity.class)));
         root.findViewById(R.id.cardRank).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), RankingActivity.class)));
-        root.findViewById(R.id.cardAccount).setOnClickListener(v ->
-                NavHostFragment.findNavController(HomeFragment.this).navigate(R.id.nav_profile));
+        root.findViewById(R.id.cardAccount).setOnClickListener(v -> selectBottomTab(R.id.nav_profile));
 
         return root;
     }
@@ -67,26 +65,33 @@ public class HomeFragment extends Fragment {
         bindUser();
     }
 
+    private void selectBottomTab(int itemId) {
+        BottomNavigationView bottomNav = requireActivity().findViewById(R.id.bottom_nav);
+        if (bottomNav != null) {
+            bottomNav.setSelectedItemId(itemId);
+        }
+    }
+
     private void bindUser() {
         if (DB == null || DB.iduser == null || DB.iduser.isEmpty()) {
             return;
         }
         database = Database.initDatabase(requireActivity(), DATABASE_NAME);
-        Cursor cursor = database.rawQuery("SELECT HoTen, Point FROM User WHERE ID_User = ?",
+        Cursor cursor = database.rawQuery("SELECT LastName, FirstName, Point FROM User WHERE ID_User = ?",
                 new String[]{DB.iduser});
-        String name = "bạn";
+        String lastName = "";
+        String firstName = "bạn";
         int point = 0;
         if (cursor.moveToFirst()) {
-            name = cursor.getString(0);
-            point = cursor.getInt(1);
+            lastName = cursor.getString(0);
+            String dbFirstName = cursor.getString(1);
+            point = cursor.getInt(2);
+            if (dbFirstName != null && !dbFirstName.trim().isEmpty()) {
+                firstName = dbFirstName.trim();
+            }
         }
         cursor.close();
 
-        String displayName = name == null ? "bạn" : name.trim();
-        if (displayName.isEmpty()) {
-            displayName = "bạn";
-        }
-        String firstName = displayName.split("\\s+")[0];
         tvGreeting.setText(getString(R.string.learn_greeting, firstName));
         tvPoint.setText(String.valueOf(point));
         String initial = firstName.substring(0, 1).toUpperCase(Locale.getDefault());

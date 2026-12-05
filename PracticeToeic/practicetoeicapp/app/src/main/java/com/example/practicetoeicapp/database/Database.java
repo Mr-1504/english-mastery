@@ -2,6 +2,7 @@ package com.example.practicetoeicapp.database;
 
 import android.app.Activity;
 import android.content.Context;
+import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.util.Log;
 
@@ -37,6 +38,38 @@ public class Database {
         } catch (IOException e) {
             e.printStackTrace();
         }
-        return activity.openOrCreateDatabase(databaseName, Context.MODE_PRIVATE, null);
+        SQLiteDatabase db = activity.openOrCreateDatabase(databaseName, Context.MODE_PRIVATE, null);
+        migrateUserTable(db);
+        return db;
+    }
+
+    static void migrateUserTable(SQLiteDatabase db) {
+        if (!hasColumn(db, "User", "LastName") || !hasColumn(db, "User", "FirstName")
+                || !hasColumn(db, "User", "ID_User")) {
+            db.execSQL("DROP TABLE IF EXISTS User");
+            db.execSQL("CREATE TABLE User ("
+                    + "ID_User TEXT NOT NULL PRIMARY KEY,"
+                    + "LastName TEXT NOT NULL,"
+                    + "FirstName TEXT NOT NULL,"
+                    + "Point INTEGER NOT NULL,"
+                    + "Email TEXT NOT NULL,"
+                    + "SDT TEXT NOT NULL,"
+                    + "Role INTEGER NOT NULL)");
+        }
+    }
+
+    private static boolean hasColumn(SQLiteDatabase db, String table, String column) {
+        Cursor cursor = db.rawQuery("PRAGMA table_info(" + table + ")", null);
+        try {
+            int nameIndex = cursor.getColumnIndex("name");
+            while (cursor.moveToNext()) {
+                if (column.equalsIgnoreCase(cursor.getString(nameIndex))) {
+                    return true;
+                }
+            }
+            return false;
+        } finally {
+            cursor.close();
+        }
     }
 }

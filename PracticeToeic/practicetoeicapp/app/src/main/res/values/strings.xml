@@ -23,12 +23,12 @@
     <string name="nav_profile">Hồ sơ</string>
 
     <string name="learn_greeting">Xin chào, %1$s</string>
-    <string name="learn_support">Sẵn sàng cho mục tiêu TOEIC hôm nay?</string>
+    <string name="learn_support">Sẵn sàng cho bài học tiếng Anh hôm nay?</string>
     <string name="home_profile_title">Hồ sơ của bạn</string>
     <string name="home_profile_subtitle">Xem điểm và cài đặt tài khoản</string>
     <string name="points_label">Điểm tích lũy</string>
     <string name="points_hint">Mỗi câu trả lời đúng nhận 5 điểm</string>
-    <string name="start_practice">Luyện tập ngay</string>
+    <string name="start_practice">Luyện tập ngay</string>   
     <string name="continue_learning">Tiếp tục học</string>
     <string name="vocab_title">Mở rộng vốn từ</string>
     <string name="vocab_subtitle">Học từ vựng theo chủ đề và ôn tập nhanh</string>
@@ -189,7 +189,8 @@
     <string name="form_hint">Gợi ý</string>
     <string name="form_answer">Đáp án</string>
     <string name="form_content">Nội dung</string>
-    <string name="form_full_name">Họ và tên</string>
+    <string name="form_last_name">Họ</string>
+    <string name="form_first_name">Tên</string>
     <string name="form_email">Email</string>
     <string name="form_phone">Số điện thoại</string>
     <string name="form_password">Mật khẩu</string>

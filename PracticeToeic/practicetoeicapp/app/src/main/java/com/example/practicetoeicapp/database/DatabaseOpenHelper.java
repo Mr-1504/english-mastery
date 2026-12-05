@@ -10,16 +10,21 @@ import com.readystatesoftware.sqliteasset.SQLiteAssetHelper;
 
 public class DatabaseOpenHelper extends SQLiteAssetHelper {
     public  static final  String DBNAME = "HocNgonNgu.db";
-    public  static final  int DBVERSION = 1;
+    public  static final  int DBVERSION = 2;
 
     public DatabaseOpenHelper(@Nullable Context context) {
         super(context, DBNAME, null,DBVERSION);
     }
 
     @Override
+    public void onOpen(SQLiteDatabase db) {
+        super.onOpen(db);
+        Database.migrateUserTable(db);
+    }
 
-    public void onUpgrade(SQLiteDatabase MyDB, int oldVersion, int newVersion) {
-        MyDB.execSQL("drop table if exists User ");
+    @Override
+    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        Database.migrateUserTable(db);
     }
 
 }
