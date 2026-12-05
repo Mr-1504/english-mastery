@@ -77,21 +77,21 @@ public class HomeFragment extends Fragment {
             return;
         }
         database = Database.initDatabase(requireActivity(), DATABASE_NAME);
-        Cursor cursor = database.rawQuery("SELECT HoTen, Point FROM User WHERE ID_User = ?",
+        Cursor cursor = database.rawQuery("SELECT LastName, FirstName, Point FROM User WHERE ID_User = ?",
                 new String[]{DB.iduser});
-        String name = "bạn";
+        String lastName = "";
+        String firstName = "bạn";
         int point = 0;
         if (cursor.moveToFirst()) {
-            name = cursor.getString(0);
-            point = cursor.getInt(1);
+            lastName = cursor.getString(0);
+            String dbFirstName = cursor.getString(1);
+            point = cursor.getInt(2);
+            if (dbFirstName != null && !dbFirstName.trim().isEmpty()) {
+                firstName = dbFirstName.trim();
+            }
         }
         cursor.close();
 
-        String displayName = name == null ? "bạn" : name.trim();
-        if (displayName.isEmpty()) {
-            displayName = "bạn";
-        }
-        String firstName = displayName.split("\\s+")[0];
         tvGreeting.setText(getString(R.string.learn_greeting, firstName));
         tvPoint.setText(String.valueOf(point));
         String initial = firstName.substring(0, 1).toUpperCase(Locale.getDefault());

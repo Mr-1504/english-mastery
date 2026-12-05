@@ -189,7 +189,8 @@
     <string name="form_hint">Gợi ý</string>
     <string name="form_answer">Đáp án</string>
     <string name="form_content">Nội dung</string>
-    <string name="form_full_name">Họ và tên</string>
+    <string name="form_last_name">Họ</string>
+    <string name="form_first_name">Tên</string>
     <string name="form_email">Email</string>
     <string name="form_phone">Số điện thoại</string>
     <string name="form_password">Mật khẩu</string>

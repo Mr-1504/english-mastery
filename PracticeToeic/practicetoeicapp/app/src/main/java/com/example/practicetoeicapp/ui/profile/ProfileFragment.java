@@ -120,26 +120,32 @@ public class ProfileFragment extends Fragment {
         }
         database = Database.initDatabase(requireActivity(), DATABASE_NAME);
         Cursor cursor = database.rawQuery(
-                "SELECT HoTen, Point, Email, Role FROM User WHERE ID_User = ?",
+                "SELECT LastName, FirstName, Point, Email, Role FROM User WHERE ID_User = ?",
                 new String[]{DB.iduser});
-        String name = "Bạn";
+        String lastName = "";
+        String firstName = "";
         int point = 0;
         String email = "";
         role = 1;
         if (cursor.moveToFirst()) {
-            name = cursor.getString(0);
-            point = cursor.getInt(1);
-            email = cursor.getString(2);
-            role = cursor.getInt(3);
+            lastName = cursor.getString(0);
+            firstName = cursor.getString(1);
+            point = cursor.getInt(2);
+            email = cursor.getString(3);
+            role = cursor.getInt(4);
         }
         cursor.close();
 
-        String displayName = name == null || name.trim().isEmpty() ? "Bạn" : name.trim();
+        String displayName = ((lastName == null ? "" : lastName.trim()) + " " + (firstName == null ? "" : firstName.trim())).trim();
+        if (displayName.isEmpty()) {
+            displayName = "Bạn";
+        }
         String displayEmail = email == null || email.trim().isEmpty() ? "Chưa cập nhật email" : email.trim();
         tvProfileName.setText(displayName);
         tvProfileEmail.setText(displayEmail);
         tvProfilePoint.setText(String.valueOf(point));
-        String initial = displayName.substring(0, 1).toUpperCase(Locale.getDefault());
+        String initialSource = (firstName != null && !firstName.trim().isEmpty()) ? firstName.trim() : displayName;
+        String initial = initialSource.substring(0, 1).toUpperCase(Locale.getDefault());
         profileAvatar.setText(initial);
         loadAvatar(initial);
 

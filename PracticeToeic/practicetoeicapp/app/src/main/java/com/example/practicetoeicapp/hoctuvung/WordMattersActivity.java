@@ -201,14 +201,20 @@ public class WordMattersActivity extends AppCompatActivity {
         database = Database.initDatabase(WordMattersActivity.this, DATABASE_NAME);
         Cursor cursor = database.rawQuery("SELECT * FROM User WHERE ID_User = ?",
                 new String[]{String.valueOf(DB.iduser)});
-        cursor.moveToNext();
-        String Iduser = cursor.getString(0);
-        String HoTen = cursor.getString(1);
-        int Point = cursor.getInt(2);
-        String Email = cursor.getString(3);
-        String SDT = cursor.getString(4);
-        int Role = cursor.getInt(5);
-        user = new User(Iduser, HoTen, Point, Email, SDT, Role);
+        try {
+            if (cursor.moveToFirst()) {
+                String Iduser = cursor.getString(cursor.getColumnIndexOrThrow("ID_User"));
+                String lastName = cursor.getString(cursor.getColumnIndexOrThrow("LastName"));
+                String firstName = cursor.getString(cursor.getColumnIndexOrThrow("FirstName"));
+                int Point = cursor.getInt(cursor.getColumnIndexOrThrow("Point"));
+                String Email = cursor.getString(cursor.getColumnIndexOrThrow("Email"));
+                String SDT = cursor.getString(cursor.getColumnIndexOrThrow("SDT"));
+                int Role = cursor.getInt(cursor.getColumnIndexOrThrow("Role"));
+                user = new User(Iduser, lastName, firstName, Point, Email, SDT, Role);
+            }
+        } finally {
+            cursor.close();
+        }
     }
 
     private String[] shuffleArray(String[] ar) {
