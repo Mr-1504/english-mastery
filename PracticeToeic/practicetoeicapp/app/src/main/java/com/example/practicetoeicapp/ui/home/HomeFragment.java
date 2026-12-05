@@ -12,7 +12,6 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
-import androidx.navigation.fragment.NavHostFragment;
 
 import com.bumptech.glide.Glide;
 import com.example.practicetoeicapp.R;
@@ -20,6 +19,7 @@ import com.example.practicetoeicapp.database.Database;
 import com.example.practicetoeicapp.database.DatabaseAccess;
 import com.example.practicetoeicapp.hoctuvung.HocTuVungActivity;
 import com.example.practicetoeicapp.taikhoan.RankingActivity;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
@@ -49,14 +49,12 @@ public class HomeFragment extends Fragment {
         imgAvatar = root.findViewById(R.id.imgAvatar);
         tvPoint = root.findViewById(R.id.tvPoint);
 
-        root.findViewById(R.id.btnStartPractice).setOnClickListener(v ->
-                NavHostFragment.findNavController(HomeFragment.this).navigate(R.id.nav_practice));
+        root.findViewById(R.id.btnStartPractice).setOnClickListener(v -> selectBottomTab(R.id.nav_practice));
         root.findViewById(R.id.cardVocabulary).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), HocTuVungActivity.class)));
         root.findViewById(R.id.cardRank).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), RankingActivity.class)));
-        root.findViewById(R.id.cardAccount).setOnClickListener(v ->
-                NavHostFragment.findNavController(HomeFragment.this).navigate(R.id.nav_profile));
+        root.findViewById(R.id.cardAccount).setOnClickListener(v -> selectBottomTab(R.id.nav_profile));
 
         return root;
     }
@@ -65,6 +63,13 @@ public class HomeFragment extends Fragment {
     public void onResume() {
         super.onResume();
         bindUser();
+    }
+
+    private void selectBottomTab(int itemId) {
+        BottomNavigationView bottomNav = requireActivity().findViewById(R.id.bottom_nav);
+        if (bottomNav != null) {
+            bottomNav.setSelectedItemId(itemId);
+        }
     }
 
     private void bindUser() {
