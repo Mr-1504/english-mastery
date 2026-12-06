@@ -3,7 +3,6 @@ package com.example.practicetoeicapp.ui.profile;
 import android.content.Intent;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
-import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -24,7 +23,6 @@ import com.example.practicetoeicapp.taikhoan.LoginActivity;
 import com.example.practicetoeicapp.taikhoan.RankingActivity;
 import com.example.practicetoeicapp.taikhoan.ThongTinTaikhoanActivity;
 import com.example.practicetoeicapp.theme.ThemePrefs;
-import com.example.practicetoeicapp.ui.UiFeedback;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
@@ -38,7 +36,6 @@ import java.util.Locale;
 public class ProfileFragment extends Fragment {
 
     private static final String DATABASE_NAME = "HocNgonNgu.db";
-    private static final String FEEDBACK_EMAIL = "21102003tai@gmail.com";
     private DatabaseAccess DB;
     private SQLiteDatabase database;
     private TextView tvProfileName;
@@ -204,15 +201,10 @@ public class ProfileFragment extends Fragment {
     }
 
     private void sendFeedback() {
-        Intent intent = new Intent(Intent.ACTION_SEND);
-        intent.setData(Uri.parse("mailto:"));
-        intent.setType("text/plain");
-        intent.putExtra(Intent.EXTRA_EMAIL, new String[]{FEEDBACK_EMAIL});
-        intent.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.email_subject));
-        try {
-            startActivity(Intent.createChooser(intent, getString(R.string.email_chooser)));
-        } catch (Exception exception) {
-            UiFeedback.showTransient(requireActivity(), exception.getMessage(), false);
-        }
+        Intent intent = new Intent(requireContext(), FeedbackActivity.class);
+        CharSequence name = tvProfileName.getText();
+        intent.putExtra(FeedbackActivity.EXTRA_USER_NAME,
+                name == null ? "" : name.toString());
+        startActivity(intent);
     }
 }

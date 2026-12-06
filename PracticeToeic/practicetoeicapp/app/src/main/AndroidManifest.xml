@@ -24,6 +24,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.FirebaseProjectStudyEnglish">
         <activity android:name=".taikhoan.RankingActivity" />
+        <activity
+            android:name=".ui.profile.FeedbackActivity"
+            android:windowSoftInputMode="adjustResize" />
         <activity android:name=".dienkhuyet.FinishDKActivity" />
         <activity android:name=".dienkhuyet.FillBlanksActivity" />
         <activity android:name=".dienkhuyet.DienKhuyetActivity" />

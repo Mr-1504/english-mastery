@@ -9,6 +9,7 @@ public final class FirestoreContract {
     public static final String COL_TU_VUNG = "tuVung";
     public static final String COL_ADMINS = "admins";
     public static final String COL_META = "meta";
+    public static final String COL_FEEDBACK = "gopY";
     public static final String DOC_COUNTERS = "counters";
 
     public static final String F_ID_BO = "idBo";
@@ -34,6 +35,13 @@ public final class FirestoreContract {
     public static final String F_AUDIO = "audio";
     public static final String F_DICH_NGHIA = "dichNghia";
     public static final String F_LOAI_TU = "loaiTu";
+    public static final String F_HINH_ANH_URLS = "hinhAnhUrls";
+    public static final String F_USER_ID = "userId";
+    public static final String F_EMAIL = "email";
+    public static final String F_TEN_NGUOI_GUI = "tenNguoiGui";
+    public static final String F_THOI_GIAN = "thoiGian";
+    public static final String F_TRANG_THAI = "trangThai";
+    public static final String F_APP_VERSION = "appVersion";
 
     private FirestoreContract() {
     }

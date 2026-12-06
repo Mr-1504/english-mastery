@@ -50,5 +50,16 @@ service cloud.firestore {
       allow read: if signedIn();
       allow write: if isAdmin();
     }
+
+    match /gopY/{document} {
+      allow create: if signedIn()
+          && request.resource.data.userId == request.auth.uid
+          && request.resource.data.noiDung is string
+          && request.resource.data.noiDung.size() >= 10
+          && request.resource.data.noiDung.size() <= 500
+          && request.resource.data.hinhAnhUrls is list
+          && request.resource.data.hinhAnhUrls.size() <= 3;
+      allow read, update, delete: if isAdmin();
+    }
   }
 }
