@@ -1,5 +1,6 @@
 package com.example.practicetoeicapp.taikhoan;
 
+import com.google.firebase.database.Exclude;
 import com.google.firebase.database.PropertyName;
 
 public class UserRanking {
@@ -10,6 +11,10 @@ public class UserRanking {
     @PropertyName("sdt")
     private String phone;
     private long point;
+    private Long role;
+    private String avatarUrl;
+    @Exclude
+    private String uid;
 
     public String getLastName() {
         return lastName;
@@ -57,5 +62,31 @@ public class UserRanking {
 
     public void setPoint(Long point) {
         this.point = point;
+    }
+
+    public Long getRole() {
+        return role;
+    }
+
+    public void setRole(Long role) {
+        this.role = role;
+    }
+
+    public String getAvatarUrl() {
+        return avatarUrl;
+    }
+
+    public void setAvatarUrl(String avatarUrl) {
+        this.avatarUrl = avatarUrl;
+    }
+
+    @Exclude
+    public String getUid() {
+        return uid;
+    }
+
+    @Exclude
+    public void setUid(String uid) {
+        this.uid = uid;
     }
 }
