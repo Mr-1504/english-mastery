@@ -17,9 +17,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.bumptech.glide.Glide;
-import com.example.practicetoeicapp.MainActivity;
 import com.example.practicetoeicapp.R;
-import com.example.practicetoeicapp.admin.AdminActivity;
 import com.example.practicetoeicapp.data.MediaTypeUtil;
 import com.example.practicetoeicapp.data.SupabaseStorageRepository;
 import com.example.practicetoeicapp.database.Database;
@@ -66,25 +64,7 @@ public class ThongTinTaikhoanActivity extends AppCompatActivity {
         imghome.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if (user == null) {
-                    UiFeedback.showError(ThongTinTaikhoanActivity.this,
-                            getString(R.string.account_update_error));
-                    finish();
-                    return;
-                }
-                if(user.getRole() == 0) {
-                    Intent intent = new Intent(ThongTinTaikhoanActivity.this, AdminActivity.class);
-                    startActivity(intent);
-                }
-                else {
-                    Intent intent
-                            = new Intent(ThongTinTaikhoanActivity.this,
-                            MainActivity.class);
-                    intent.putExtras(getIntent());
-                    startActivity(intent);
-                    finish();
-                }
-
+                getOnBackPressedDispatcher().onBackPressed();
             }
         });
 

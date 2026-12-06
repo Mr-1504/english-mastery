@@ -1,7 +1,6 @@
 package com.example.practicetoeicapp.taikhoan;
 
 import android.app.DownloadManager;
-import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageView;
@@ -13,7 +12,6 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 
-import com.example.practicetoeicapp.MainActivity;
 import com.example.practicetoeicapp.R;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
@@ -74,12 +72,7 @@ public class RankingActivity extends AppCompatActivity {
         imgback.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent intent
-                        = new Intent(RankingActivity.this,
-                        MainActivity.class);
-                intent.putExtras(getIntent());
-                startActivity(intent);
-                finish();
+                getOnBackPressedDispatcher().onBackPressed();
             }
         });
 
