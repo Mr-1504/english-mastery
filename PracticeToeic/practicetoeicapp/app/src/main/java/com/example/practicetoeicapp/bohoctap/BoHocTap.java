@@ -4,40 +4,40 @@ package com.example.practicetoeicapp.bohoctap;
 import java.io.Serializable;
 
 public class BoHocTap implements Serializable {
-    private int idBo;
-    private int stt;
-    private String TenBo;
+    private int studySetId;
+    private int order;
+    private String name;
 
     public BoHocTap() {
 
     }
-    public BoHocTap(int idBo, int stt, String tenBo) {
-        this.idBo = idBo;
-        this.stt = stt;
-        TenBo = tenBo;
+    public BoHocTap(int studySetId, int order, String name) {
+        this.studySetId = studySetId;
+        this.order = order;
+        name = name;
     }
 
-    public int getIdBo() {
-        return idBo;
+    public int getStudySetId() {
+        return studySetId;
     }
 
-    public void setIdBo(int idBo) {
-        this.idBo = idBo;
+    public void setStudySetId(int studySetId) {
+        this.studySetId = studySetId;
     }
 
-    public int getStt() {
-        return stt;
+    public int getOrder() {
+        return order;
     }
 
-    public void setStt(int stt) {
-        this.stt = stt;
+    public void setOrder(int order) {
+        this.order = order;
     }
 
-    public String getTenBo() {
-        return TenBo;
+    public String getName() {
+        return name;
     }
 
-    public void setTenBo(String tenBo) {
-        TenBo = tenBo;
+    public void setName(String name) {
+        name = name;
     }
 }

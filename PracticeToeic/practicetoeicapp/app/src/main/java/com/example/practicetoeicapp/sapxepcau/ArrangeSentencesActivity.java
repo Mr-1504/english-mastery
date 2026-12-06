@@ -45,12 +45,12 @@ public class ArrangeSentencesActivity extends AppCompatActivity {
     LinearProgressIndicator progressSXC;
     TextView textScreen, textTitle;
     TextView tvQuestionCount, tvScore;
-    ArrayList<CauSapXep> cauSapXeps;
+    ArrayList<CauSapXep> sentenceArrangementQuestions;
     Animation smallbigforth;
-    int idbo;
+    int studySetId;
     private int score = 0;
-    int dem;
-    int cau = 1;
+    int counter;
+    int questionIndex = 1;
     QuestionRepository repository;
     User user;
 
@@ -60,28 +60,28 @@ public class ArrangeSentencesActivity extends AppCompatActivity {
         setContentView(R.layout.activity_arrange_sentences);
         DB = DatabaseAccess.getInstance(getApplicationContext());
         repository = QuestionRepository.getInstance();
-        AnhXa();
+        bindViews();
 
         Intent intent = getIntent();
-        idbo = intent.getIntExtra("idbo", 0);
-        cauSapXeps = new ArrayList<>();
+        studySetId = intent.getIntExtra("idbo", 0);
+        sentenceArrangementQuestions = new ArrayList<>();
         btnback.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 btnquit.performClick();
             }
         });
-        LayUser();
+        loadUser();
         loadQuestions();
     }
 
     private void loadQuestions() {
-        repository.loadSapXepCau(idbo, new QuestionRepository.DataCallback<List<CauSapXep>>() {
+        repository.loadSentenceArrangement(studySetId, new QuestionRepository.DataCallback<List<CauSapXep>>() {
             @Override
             public void onSuccess(List<CauSapXep> data) {
-                cauSapXeps.clear();
-                cauSapXeps.addAll(data);
-                if (cauSapXeps.isEmpty()) {
+                sentenceArrangementQuestions.clear();
+                sentenceArrangementQuestions.addAll(data);
+                if (sentenceArrangementQuestions.isEmpty()) {
                     UiFeedback.showTransient(ArrangeSentencesActivity.this,
                             getString(R.string.question_set_empty), false);
                     finish();
@@ -100,31 +100,31 @@ public class ArrangeSentencesActivity extends AppCompatActivity {
     }
 
     private void startGame() {
-        textAnswer = cauSapXeps.get(0).getDapan();
+        textAnswer = sentenceArrangementQuestions.get(0).getAnswer();
 
         smallbigforth = AnimationUtils.loadAnimation(this, R.anim.smallbigforth);
 
-        keys[0] = cauSapXeps.get(0).getPart1();
-        keys[1] = cauSapXeps.get(0).getPart2();
-        keys[2] = cauSapXeps.get(0).getPart3();
-        keys[3] = cauSapXeps.get(0).getPart4();
+        keys[0] = sentenceArrangementQuestions.get(0).getPart1();
+        keys[1] = sentenceArrangementQuestions.get(0).getPart2();
+        keys[2] = sentenceArrangementQuestions.get(0).getPart3();
+        keys[3] = sentenceArrangementQuestions.get(0).getPart4();
 
         updateHeader();
 
         keys = shuffleArray(keys);
 
-        dem = 0;
-        while (dem < keys.length) {
-            if (dem < 1) {
-                addView(((LinearLayout) findViewById(R.id.layoutPart1)), keys[dem], ((EditText) findViewById(R.id.editDapAn)));
-            } else if (dem < 2) {
-                addView(((LinearLayout) findViewById(R.id.layoutPart2)), keys[dem], ((EditText) findViewById(R.id.editDapAn)));
-            } else if (dem < 3) {
-                addView(((LinearLayout) findViewById(R.id.layoutPart3)), keys[dem], ((EditText) findViewById(R.id.editDapAn)));
+        counter = 0;
+        while (counter < keys.length) {
+            if (counter < 1) {
+                addView(((LinearLayout) findViewById(R.id.layoutPart1)), keys[counter], ((EditText) findViewById(R.id.editDapAn)));
+            } else if (counter < 2) {
+                addView(((LinearLayout) findViewById(R.id.layoutPart2)), keys[counter], ((EditText) findViewById(R.id.editDapAn)));
+            } else if (counter < 3) {
+                addView(((LinearLayout) findViewById(R.id.layoutPart3)), keys[counter], ((EditText) findViewById(R.id.editDapAn)));
             } else {
-                addView(((LinearLayout) findViewById(R.id.layoutPart4)), keys[dem], ((EditText) findViewById(R.id.editDapAn)));
+                addView(((LinearLayout) findViewById(R.id.layoutPart4)), keys[counter], ((EditText) findViewById(R.id.editDapAn)));
             }
-            dem++;
+            counter++;
         }
 
         btnquit.setOnClickListener(new View.OnClickListener() {
@@ -136,7 +136,7 @@ public class ArrangeSentencesActivity extends AppCompatActivity {
         });
     }
 
-    private void AnhXa() {
+    private void bindViews() {
         textScreen = findViewById(R.id.textSXC);
         textTitle = findViewById(R.id.textOption);
         tvQuestionCount = findViewById(R.id.tvQuestionSXC);
@@ -146,20 +146,20 @@ public class ArrangeSentencesActivity extends AppCompatActivity {
         progressSXC = findViewById(R.id.progressSXC);
     }
 
-    public void LayUser() {
+    public void loadUser() {
         database = Database.initDatabase(ArrangeSentencesActivity.this, DATABASE_NAME);
         Cursor cursor = database.rawQuery("SELECT * FROM User WHERE ID_User = ?",
-                new String[]{String.valueOf(DB.iduser)});
+                new String[]{String.valueOf(DB.userId)});
         try {
             if (cursor.moveToFirst()) {
-                String Iduser = cursor.getString(cursor.getColumnIndexOrThrow("ID_User"));
+                String userId = cursor.getString(cursor.getColumnIndexOrThrow("ID_User"));
                 String lastName = cursor.getString(cursor.getColumnIndexOrThrow("LastName"));
                 String firstName = cursor.getString(cursor.getColumnIndexOrThrow("FirstName"));
                 int Point = cursor.getInt(cursor.getColumnIndexOrThrow("Point"));
                 String Email = cursor.getString(cursor.getColumnIndexOrThrow("Email"));
-                String SDT = cursor.getString(cursor.getColumnIndexOrThrow("SDT"));
+                String phone = cursor.getString(cursor.getColumnIndexOrThrow("SDT"));
                 int Role = cursor.getInt(cursor.getColumnIndexOrThrow("Role"));
-                user = new User(Iduser, lastName, firstName, Point, Email, SDT, Role);
+                user = new User(userId, lastName, firstName, Point, Email, phone, Role);
             }
         } finally {
             cursor.close();
@@ -229,8 +229,8 @@ public class ArrangeSentencesActivity extends AppCompatActivity {
     }
 
     private void updateHeader() {
-        int total = cauSapXeps.size();
-        int current = Math.min(cau, total);
+        int total = sentenceArrangementQuestions.size();
+        int current = Math.min(questionIndex, total);
         tvQuestionCount.setText(getString(R.string.quiz_progress, current, total));
         tvScore.setText(getString(R.string.quiz_score, score));
         progressSXC.setProgressCompat(total == 0 ? 0 : current * 100 / total, true);
@@ -251,26 +251,26 @@ public class ArrangeSentencesActivity extends AppCompatActivity {
         LinearLayout Part4 = findViewById(R.id.layoutPart4);
 
         if (editText.getText().toString().equals(textAnswer)) {
-            if (cau == cauSapXeps.size()) {
+            if (questionIndex == sentenceArrangementQuestions.size()) {
                 score += 5;
-                DB.capnhatdiem(DB.iduser, user.getPoint(), score);
+                DB.updateScore(DB.userId, user.getPoint(), score);
                 Intent intent = new Intent(ArrangeSentencesActivity.this, FinishSXCActivity.class);
                 intent.putExtra("score", score);
-                intent.putExtra("questiontrue", cau);
-                intent.putExtra("qcount", cauSapXeps.size());
+                intent.putExtra("questiontrue", questionIndex);
+                intent.putExtra("qcount", sentenceArrangementQuestions.size());
                 startActivity(intent);
                 finish();
                 return;
             } else {
                 UiFeedback.showAnswer(ArrangeSentencesActivity.this, true);
-                textAnswer = cauSapXeps.get(cau).getDapan();
-                keys[0] = cauSapXeps.get(cau).getPart1();
-                keys[1] = cauSapXeps.get(cau).getPart2();
-                keys[2] = cauSapXeps.get(cau).getPart3();
-                keys[3] = cauSapXeps.get(cau).getPart4();
+                textAnswer = sentenceArrangementQuestions.get(questionIndex).getAnswer();
+                keys[0] = sentenceArrangementQuestions.get(questionIndex).getPart1();
+                keys[1] = sentenceArrangementQuestions.get(questionIndex).getPart2();
+                keys[2] = sentenceArrangementQuestions.get(questionIndex).getPart3();
+                keys[3] = sentenceArrangementQuestions.get(questionIndex).getPart4();
                 editText.setText("");
                 score += 5;
-                cau++;
+                questionIndex++;
             }
         } else {
             UiFeedback.showAnswer(ArrangeSentencesActivity.this, false);
@@ -285,18 +285,18 @@ public class ArrangeSentencesActivity extends AppCompatActivity {
         Part3.removeAllViews();
         Part4.removeAllViews();
 
-        dem = 0;
-        while (dem < keys.length) {
-            if (dem < 1) {
-                addView(Part1, keys[dem], editText);
-            } else if (dem < 2) {
-                addView(Part2, keys[dem], editText);
-            } else if (dem < 3) {
-                addView(Part3, keys[dem], editText);
+        counter = 0;
+        while (counter < keys.length) {
+            if (counter < 1) {
+                addView(Part1, keys[counter], editText);
+            } else if (counter < 2) {
+                addView(Part2, keys[counter], editText);
+            } else if (counter < 3) {
+                addView(Part3, keys[counter], editText);
             } else {
-                addView(Part4, keys[dem], editText);
+                addView(Part4, keys[counter], editText);
             }
-            dem++;
+            counter++;
         }
     }
 }

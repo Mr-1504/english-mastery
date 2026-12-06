@@ -3,57 +3,57 @@ package com.example.practicetoeicapp.dienkhuyet;
 import java.io.Serializable;
 
 public class CauDienKhuyet implements Serializable {
-    private int idcau;
-    private int idbo;
-    private String noidung;
-    private String dapan;
-    private String goiy;
+    private int questionId;
+    private int studySetId;
+    private String content;
+    private String answer;
+    private String hint;
 
-    public CauDienKhuyet(int idcau, int idbo, String noidung, String dapan, String goiy) {
-        this.idcau = idcau;
-        this.idbo = idbo;
-        this.noidung = noidung;
-        this.dapan = dapan;
-        this.goiy = goiy;
+    public CauDienKhuyet(int questionId, int studySetId, String content, String answer, String hint) {
+        this.questionId = questionId;
+        this.studySetId = studySetId;
+        this.content = content;
+        this.answer = answer;
+        this.hint = hint;
     }
 
-    public int getIdcau() {
-        return idcau;
+    public int getQuestionId() {
+        return questionId;
     }
 
-    public void setIdcau(int idcau) {
-        this.idcau = idcau;
+    public void setQuestionId(int questionId) {
+        this.questionId = questionId;
     }
 
-    public int getIdbo() {
-        return idbo;
+    public int getStudySetId() {
+        return studySetId;
     }
 
-    public void setIdbo(int idbo) {
-        this.idbo = idbo;
+    public void setStudySetId(int studySetId) {
+        this.studySetId = studySetId;
     }
 
-    public String getNoidung() {
-        return noidung;
+    public String getContent() {
+        return content;
     }
 
-    public void setNoidung(String noidung) {
-        this.noidung = noidung;
+    public void setContent(String content) {
+        this.content = content;
     }
 
-    public String getDapan() {
-        return dapan;
+    public String getAnswer() {
+        return answer;
     }
 
-    public void setDapan(String dapan) {
-        this.dapan = dapan;
+    public void setAnswer(String answer) {
+        this.answer = answer;
     }
 
-    public String getGoiy() {
-        return goiy;
+    public String getHint() {
+        return hint;
     }
 
-    public void setGoiy(String goiy) {
-        this.goiy = goiy;
+    public void setHint(String hint) {
+        this.hint = hint;
     }
 }

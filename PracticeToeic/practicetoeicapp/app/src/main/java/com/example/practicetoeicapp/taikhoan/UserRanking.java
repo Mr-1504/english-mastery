@@ -1,11 +1,14 @@
 package com.example.practicetoeicapp.taikhoan;
 
+import com.google.firebase.database.PropertyName;
+
 public class UserRanking {
 
     private String lastName;
     private String firstName;
     private String email;
-    private String sdt;
+    @PropertyName("sdt")
+    private String phone;
     private long point;
 
     public String getLastName() {
@@ -38,12 +41,14 @@ public class UserRanking {
         this.email = email;
     }
 
-    public String getSdt() {
-        return sdt;
+    @PropertyName("sdt")
+    public String getPhone() {
+        return phone;
     }
 
-    public void setSdt(String sdt) {
-        this.sdt = sdt;
+    @PropertyName("sdt")
+    public void setPhone(String phone) {
+        this.phone = phone;
     }
 
     public long getPoint() {

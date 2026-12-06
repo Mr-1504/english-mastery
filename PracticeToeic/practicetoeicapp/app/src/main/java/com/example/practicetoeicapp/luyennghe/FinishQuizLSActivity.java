@@ -36,7 +36,7 @@ public class FinishQuizLSActivity extends AppCompatActivity {
         questiontrue = intent.getIntExtra("questiontrue",0);
         qcount = intent.getIntExtra("qcount",0);
 
-        Anhxa();
+        bindViews();
 
 
         if(questiontrue==4){
@@ -62,7 +62,7 @@ public class FinishQuizLSActivity extends AppCompatActivity {
         });
 
     }
-    public void Anhxa(){
+    public void bindViews(){
         txtfinalScore=findViewById(R.id.tvPoints);
         txtcongrats=findViewById(R.id.txtcongrats);
         txtfinalqtrue=findViewById(R.id.txtquestiontrue);

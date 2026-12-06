@@ -16,18 +16,18 @@ import java.util.List;
 public class DSTuVungAdapter  extends BaseAdapter {
     private Context context;
     private int layout;
-    private List<TuVung> dstuvungs;
+    private List<TuVung> vocabularyItems;
 
-    public DSTuVungAdapter(Context context, int layout, List<TuVung> dstuvungs) {
+    public DSTuVungAdapter(Context context, int layout, List<TuVung> vocabularyItems) {
         this.context = context;
         this.layout = layout;
-        this.dstuvungs = dstuvungs;
+        this.vocabularyItems = vocabularyItems;
     }
 
 
     @Override
     public int getCount() {
-        return dstuvungs.size();
+        return vocabularyItems.size();
     }
 
     @Override
@@ -42,8 +42,8 @@ public class DSTuVungAdapter  extends BaseAdapter {
 
     private class ViewHolder{
         ImageView imgHinh;
-        TextView twDichNghia;
-        TextView twTuVung;
+        TextView textMeaning;
+        TextView textVocabulary;
 
 
     }
@@ -57,8 +57,8 @@ public class DSTuVungAdapter  extends BaseAdapter {
             LayoutInflater inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
             convertView = inflater.inflate(layout,null);
             holder.imgHinh = (ImageView) convertView.findViewById(R.id.imgHinh);
-            holder.twDichNghia = (TextView) convertView.findViewById(R.id.twDichNghia);
-            holder.twTuVung = (TextView) convertView.findViewById(R.id.twTuVung);
+            holder.textMeaning = (TextView) convertView.findViewById(R.id.twDichNghia);
+            holder.textVocabulary = (TextView) convertView.findViewById(R.id.twTuVung);
 
 
 
@@ -66,11 +66,11 @@ public class DSTuVungAdapter  extends BaseAdapter {
         }else {
             holder = (ViewHolder) convertView.getTag();
         }
-        TuVung tuVung = dstuvungs.get(position);
-        holder.twDichNghia.setText(tuVung.getDichnghia());
-        holder.twTuVung.setText(tuVung.getDapan() +"("+tuVung.getLoaitu()+"):");
+        TuVung vocabulary = vocabularyItems.get(position);
+        holder.textMeaning.setText(vocabulary.getMeaning());
+        holder.textVocabulary.setText(vocabulary.getAnswer() +"("+vocabulary.getWordType()+"):");
         Glide.with(context)
-                .load(tuVung.getAnhUrl())
+                .load(vocabulary.getImageUrl())
                 .into(holder.imgHinh);
         return convertView;
 

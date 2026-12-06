@@ -32,7 +32,7 @@ public class EditTuVungActivity extends AppCompatActivity {
     ImageView imgHinh;
     ImageButton btnPlayAudio;
     Button btnChonHinh, btnChonAudio;
-    EditText edtTuVung, edtNghia;
+    EditText edtVocabulary, edtNghia;
     TextView tvAudioStatus;
     Spinner spnTuLoai;
     final int REQUEST_CHOOSE_PHOTO = 321;
@@ -41,13 +41,13 @@ public class EditTuVungActivity extends AppCompatActivity {
     SupabaseStorageRepository storageRepository;
     AudioPreviewPlayer audioPreviewPlayer;
     AlertDialog loadingDialog;
-    TuVung tuVung;
+    TuVung vocabulary;
     Uri imageUri;
     Uri audioUri;
     String existingImageUrl = "";
     String existingAudioUrl = "";
     boolean saving = false;
-    ArrayList<String> listTuLoai = new ArrayList<>();
+    ArrayList<String> wordTypeList = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -59,7 +59,7 @@ public class EditTuVungActivity extends AppCompatActivity {
         btnChonHinh = findViewById(R.id.btnChonHinhEditTV);
         btnChonAudio = findViewById(R.id.btnChonAudioEditTV);
         btnPlayAudio = findViewById(R.id.btnPlayAudioEditTV);
-        edtTuVung = findViewById(R.id.edtTuVungEditTV);
+        edtVocabulary = findViewById(R.id.edtTuVungEditTV);
         edtNghia = findViewById(R.id.edtNghiaEditTV);
         tvAudioStatus = findViewById(R.id.tvAudioStatusEditTV);
         spnTuLoai = findViewById(R.id.spnLoaiTuEditTV);
@@ -89,13 +89,13 @@ public class EditTuVungActivity extends AppCompatActivity {
                         getString(R.string.form_audio_error), false);
             }
         });
-        listTuLoai.add("Danh từ");
-        listTuLoai.add("Động từ");
-        listTuLoai.add("Tính từ");
-        listTuLoai.add("Trạng từ");
-        listTuLoai.add("Giới từ");
+        wordTypeList.add("Danh từ");
+        wordTypeList.add("Động từ");
+        wordTypeList.add("Tính từ");
+        wordTypeList.add("Trạng từ");
+        wordTypeList.add("Giới từ");
         ArrayAdapter<String> tuLoaiAdapter = new ArrayAdapter<>(EditTuVungActivity.this,
-                R.layout.support_simple_spinner_dropdown_item, listTuLoai);
+                R.layout.support_simple_spinner_dropdown_item, wordTypeList);
         spnTuLoai.setAdapter(tuLoaiAdapter);
         btnChonHinh.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -120,23 +120,23 @@ public class EditTuVungActivity extends AppCompatActivity {
             }
         });
         int idTV = getIntent().getIntExtra("ID_TV", -1);
-        loadTuVung(idTV);
+        loadVocabulary(idTV);
     }
 
-    private void loadTuVung(int idTV) {
-        repository.loadTuVungById(idTV, new QuestionRepository.DataCallback<TuVung>() {
+    private void loadVocabulary(int idTV) {
+        repository.loadVocabularyById(idTV, new QuestionRepository.DataCallback<TuVung>() {
             @Override
             public void onSuccess(TuVung data) {
-                tuVung = data;
-                existingImageUrl = data.getAnhUrl() == null ? "" : data.getAnhUrl();
+                vocabulary = data;
+                existingImageUrl = data.getImageUrl() == null ? "" : data.getImageUrl();
                 existingAudioUrl = data.getAudio() == null ? "" : data.getAudio();
-                edtTuVung.setText(data.getDapan());
-                edtNghia.setText(data.getDichnghia());
+                edtVocabulary.setText(data.getAnswer());
+                edtNghia.setText(data.getMeaning());
                 tvAudioStatus.setText(existingAudioUrl.isEmpty()
                         ? R.string.form_audio_none
                         : R.string.form_audio_current);
                 Glide.with(EditTuVungActivity.this).load(existingImageUrl).into(imgHinh);
-                spnTuLoai.setSelection(Math.max(0, listTuLoai.indexOf(data.getLoaitu())));
+                spnTuLoai.setSelection(Math.max(0, wordTypeList.indexOf(data.getWordType())));
                 imgBack.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
@@ -161,13 +161,13 @@ public class EditTuVungActivity extends AppCompatActivity {
     }
 
     private void save() {
-        if (saving || tuVung == null) {
+        if (saving || vocabulary == null) {
             return;
         }
-        String dapan = edtTuVung.getText().toString().trim();
+        String answer = edtVocabulary.getText().toString().trim();
         String nghia = edtNghia.getText().toString().trim();
-        String loaitu = listTuLoai.get(spnTuLoai.getSelectedItemPosition());
-        if (dapan.isEmpty() || nghia.isEmpty()) {
+        String wordType = wordTypeList.get(spnTuLoai.getSelectedItemPosition());
+        if (answer.isEmpty() || nghia.isEmpty()) {
             UiFeedback.showTransient(EditTuVungActivity.this,
                     getString(R.string.feedback_required_fields), false);
             return;
@@ -196,7 +196,7 @@ public class EditTuVungActivity extends AppCompatActivity {
                                 UiFeedback.setLoadingMessage(loadingDialog,
                                         R.string.feedback_saving);
                             }
-                            afterImage(imageUrl, dapan, nghia, loaitu);
+                            afterImage(imageUrl, answer, nghia, wordType);
                         }
 
                         @Override
@@ -213,18 +213,18 @@ public class EditTuVungActivity extends AppCompatActivity {
             } else {
                 loadingDialog = UiFeedback.showLoading(this, R.string.feedback_saving);
             }
-            afterImage(existingImageUrl, dapan, nghia, loaitu);
+            afterImage(existingImageUrl, answer, nghia, wordType);
         }
     }
 
-    private void afterImage(String imageUrl, String dapan, String nghia, String loaitu) {
+    private void afterImage(String imageUrl, String answer, String nghia, String wordType) {
         if (audioUri != null) {
             storageRepository.uploadAudio(this, audioUri, MediaTypeUtil.PREFIX_VOCABULARY_AUDIO,
                     new SupabaseStorageRepository.UploadCallback() {
                         @Override
                         public void onSuccess(String audioUrl) {
                             UiFeedback.setLoadingMessage(loadingDialog, R.string.feedback_saving);
-                            updateTuVung(imageUrl, dapan, nghia, loaitu, audioUrl);
+                            updateVocabulary(imageUrl, answer, nghia, wordType, audioUrl);
                         }
 
                         @Override
@@ -236,14 +236,14 @@ public class EditTuVungActivity extends AppCompatActivity {
                         }
                     });
         } else {
-            updateTuVung(imageUrl, dapan, nghia, loaitu, existingAudioUrl);
+            updateVocabulary(imageUrl, answer, nghia, wordType, existingAudioUrl);
         }
     }
 
-    private void updateTuVung(String imageUrl, String dapan, String nghia,
-                              String loaitu, String audioUrl) {
-        repository.updateTuVung(tuVung.getIdtu(), tuVung.getIdbo(), dapan, nghia,
-                loaitu, audioUrl, imageUrl,
+    private void updateVocabulary(String imageUrl, String answer, String nghia,
+                              String wordType, String audioUrl) {
+        repository.updateVocabulary(vocabulary.getVocabularyId(), vocabulary.getStudySetId(), answer, nghia,
+                wordType, audioUrl, imageUrl,
                 new QuestionRepository.DataCallback<Void>() {
                     @Override
                     public void onSuccess(Void data) {

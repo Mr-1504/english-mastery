@@ -41,7 +41,7 @@ public class RankingActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_ranking);
 
-        AnhXa();
+        bindViews();
         database = FirebaseDatabase.getInstance().getReference("User").orderByChild("point");
         recyclerView.setHasFixedSize(true);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
@@ -87,7 +87,7 @@ public class RankingActivity extends AppCompatActivity {
 
 
     }
-    private void AnhXa()
+    private void bindViews()
     {
         recyclerView = findViewById(R.id.userranklist);
         tvPointrank1 = (TextView) findViewById(R.id.tvpointrank1);

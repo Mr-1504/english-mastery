@@ -32,16 +32,16 @@ public class FillBlanksActivity extends AppCompatActivity {
     final String DATABASE_NAME = "HocNgonNgu.db";
     SQLiteDatabase database;
     DatabaseAccess DB;
-    TextView txtscoreDK, txtquestcountDK, txtquestionDK, txttimeDK, txtGoiy;
+    TextView textScore, textQuestionCount, textQuestion, textTime, textHint;
     EditText edtAnswerDK;
     Button btnconfirm, btnQuit, btnback;
     LinearProgressIndicator progressDK;
-    private ArrayList<CauDienKhuyet> cauDienKhuyets;
+    private ArrayList<CauDienKhuyet> fillBlankQuestions;
     int questioncurrent = 0;
     int questiontrue = 0;
     String answer;
     int score = 0;
-    int idbo;
+    int studySetId;
     QuestionRepository repository;
 
     User user;
@@ -53,14 +53,14 @@ public class FillBlanksActivity extends AppCompatActivity {
         DB = DatabaseAccess.getInstance(getApplicationContext());
         repository = QuestionRepository.getInstance();
 
-        Anhxa();
-        LayUser();
+        bindViews();
+        loadUser();
 
         Intent intent = getIntent();
-        idbo = intent.getIntExtra("BoDK", 0);
-        txttimeDK.setText(" ");
+        studySetId = intent.getIntExtra("BoDK", 0);
+        textTime.setText(" ");
 
-        cauDienKhuyets = new ArrayList<>();
+        fillBlankQuestions = new ArrayList<>();
         btnback.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -71,12 +71,12 @@ public class FillBlanksActivity extends AppCompatActivity {
     }
 
     private void loadQuestions() {
-        repository.loadDienKhuyet(idbo, new QuestionRepository.DataCallback<List<CauDienKhuyet>>() {
+        repository.loadFillBlanks(studySetId, new QuestionRepository.DataCallback<List<CauDienKhuyet>>() {
             @Override
             public void onSuccess(List<CauDienKhuyet> data) {
-                cauDienKhuyets.clear();
-                cauDienKhuyets.addAll(data);
-                if (cauDienKhuyets.isEmpty()) {
+                fillBlankQuestions.clear();
+                fillBlankQuestions.addAll(data);
+                if (fillBlankQuestions.isEmpty()) {
                     UiFeedback.showTransient(FillBlanksActivity.this,
                             getString(R.string.question_set_empty), false);
                     finish();
@@ -95,7 +95,7 @@ public class FillBlanksActivity extends AppCompatActivity {
     }
 
     private void startQuiz() {
-        shownextquestion(questioncurrent, cauDienKhuyets);
+        shownextquestion(questioncurrent, fillBlankQuestions);
 
         CountDownTimer countDownTimer = new CountDownTimer(3000, 2000) {
             @Override
@@ -110,7 +110,7 @@ public class FillBlanksActivity extends AppCompatActivity {
                 edtAnswerDK.setEnabled(true);
                 edtAnswerDK.setText("");
                 answer = "";
-                shownextquestion(questioncurrent, cauDienKhuyets);
+                shownextquestion(questioncurrent, fillBlankQuestions);
             }
         };
 
@@ -131,35 +131,35 @@ public class FillBlanksActivity extends AppCompatActivity {
         });
     }
 
-    public void LayUser() {
+    public void loadUser() {
         database = Database.initDatabase(FillBlanksActivity.this, DATABASE_NAME);
         Cursor cursor = database.rawQuery("SELECT * FROM User WHERE ID_User = ?",
-                new String[]{String.valueOf(DB.iduser)});
+                new String[]{String.valueOf(DB.userId)});
         try {
             if (cursor.moveToFirst()) {
-                String Iduser = cursor.getString(cursor.getColumnIndexOrThrow("ID_User"));
+                String userId = cursor.getString(cursor.getColumnIndexOrThrow("ID_User"));
                 String lastName = cursor.getString(cursor.getColumnIndexOrThrow("LastName"));
                 String firstName = cursor.getString(cursor.getColumnIndexOrThrow("FirstName"));
                 int Point = cursor.getInt(cursor.getColumnIndexOrThrow("Point"));
                 String Email = cursor.getString(cursor.getColumnIndexOrThrow("Email"));
-                String SDT = cursor.getString(cursor.getColumnIndexOrThrow("SDT"));
+                String phone = cursor.getString(cursor.getColumnIndexOrThrow("SDT"));
                 int Role = cursor.getInt(cursor.getColumnIndexOrThrow("Role"));
-                user = new User(Iduser, lastName, firstName, Point, Email, SDT, Role);
+                user = new User(userId, lastName, firstName, Point, Email, phone, Role);
             }
         } finally {
             cursor.close();
         }
     }
 
-    public void shownextquestion(int pos, ArrayList<CauDienKhuyet> cauDienKhuyets) {
-        int total = cauDienKhuyets.size();
+    public void shownextquestion(int pos, ArrayList<CauDienKhuyet> fillBlankQuestions) {
+        int total = fillBlankQuestions.size();
         int current = Math.min(questioncurrent + 1, total);
-        txtquestcountDK.setText(getString(R.string.quiz_progress, current, total));
+        textQuestionCount.setText(getString(R.string.quiz_progress, current, total));
         progressDK.setProgressCompat(total == 0 ? 0 : current * 100 / total, true);
         edtAnswerDK.setBackgroundResource(R.drawable.bg_input);
 
-        if (pos == cauDienKhuyets.size()) {
-            DB.capnhatdiem(DB.iduser, user.getPoint(), score);
+        if (pos == fillBlankQuestions.size()) {
+            DB.updateScore(DB.userId, user.getPoint(), score);
             Intent intent = new Intent(FillBlanksActivity.this, FinishDKActivity.class);
             intent.putExtra("scoreDK", score);
             intent.putExtra("questiontrueDK", questiontrue);
@@ -167,9 +167,9 @@ public class FillBlanksActivity extends AppCompatActivity {
             startActivity(intent);
             finish();
         } else {
-            answer = cauDienKhuyets.get(pos).getDapan();
-            txtGoiy.setText(cauDienKhuyets.get(pos).getGoiy());
-            txtquestionDK.setText(cauDienKhuyets.get(pos).getNoidung());
+            answer = fillBlankQuestions.get(pos).getAnswer();
+            textHint.setText(fillBlankQuestions.get(pos).getHint());
+            textQuestion.setText(fillBlankQuestions.get(pos).getContent());
         }
     }
 
@@ -187,7 +187,7 @@ public class FillBlanksActivity extends AppCompatActivity {
             edtAnswerDK.setTextColor(ContextCompat.getColor(this, R.color.app_success));
             questiontrue++;
             score += 5;
-            txtscoreDK.setText(getString(R.string.quiz_score, score));
+            textScore.setText(getString(R.string.quiz_score, score));
             edtAnswerDK.clearFocus();
         } else {
             UiFeedback.showAnswer(this, false);
@@ -204,14 +204,14 @@ public class FillBlanksActivity extends AppCompatActivity {
         return shake;
     }
 
-    public void Anhxa() {
-        txtscoreDK = findViewById(R.id.txtscoreDK);
-        txtquestcountDK = findViewById(R.id.txtquestcountDK);
-        txtquestionDK = findViewById(R.id.txtquestionDK);
-        txttimeDK = findViewById(R.id.txttimeDK);
+    public void bindViews() {
+        textScore = findViewById(R.id.txtscoreDK);
+        textQuestionCount = findViewById(R.id.txtquestcountDK);
+        textQuestion = findViewById(R.id.txtquestionDK);
+        textTime = findViewById(R.id.txttimeDK);
         edtAnswerDK = findViewById(R.id.AnswerDK);
         btnconfirm = findViewById(R.id.btnconfirmDK);
-        txtGoiy = findViewById(R.id.textviewGoiy);
+        textHint = findViewById(R.id.textviewGoiy);
         btnQuit = findViewById(R.id.btnQuitDK);
         btnback = findViewById(R.id.btnBackDK);
         progressDK = findViewById(R.id.progressDK);

@@ -115,13 +115,13 @@ public class ProfileFragment extends Fragment {
     }
 
     private void loadUser() {
-        if (DB == null || DB.iduser == null || DB.iduser.isEmpty()) {
+        if (DB == null || DB.userId == null || DB.userId.isEmpty()) {
             return;
         }
         database = Database.initDatabase(requireActivity(), DATABASE_NAME);
         Cursor cursor = database.rawQuery(
                 "SELECT LastName, FirstName, Point, Email, Role FROM User WHERE ID_User = ?",
-                new String[]{DB.iduser});
+                new String[]{DB.userId});
         String lastName = "";
         String firstName = "";
         int point = 0;
@@ -161,9 +161,9 @@ public class ProfileFragment extends Fragment {
     }
 
     private void loadAvatar(String initial) {
-        if (DB == null || DB.iduser == null) return;
+        if (DB == null || DB.userId == null) return;
         DatabaseReference ref = FirebaseDatabase.getInstance().getReference("User")
-                .child(DB.iduser).child("avatarUrl");
+                .child(DB.userId).child("avatarUrl");
         ref.addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(DataSnapshot snapshot) {

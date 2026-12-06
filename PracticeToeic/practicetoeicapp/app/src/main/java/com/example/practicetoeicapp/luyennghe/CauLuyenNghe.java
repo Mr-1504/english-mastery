@@ -3,90 +3,90 @@ package com.example.practicetoeicapp.luyennghe;
 import java.io.Serializable;
 
 public class CauLuyenNghe implements Serializable {
-    private int idbai;
-    private int idbo;
-    private String dapanA;
-    private String dapanB;
-    private String dapanC;
-    private String dapanD;
-    private String dapanTrue;
-    private String hinhAnhUrl;
+    private int lessonId;
+    private int studySetId;
+    private String answerA;
+    private String answerB;
+    private String answerC;
+    private String answerD;
+    private String correctAnswer;
+    private String imageUrl;
     private String audio;
 
-    public CauLuyenNghe(int idbai, int idbo, String dapanA, String dapanB, String dapanC, String dapanD, String dapanTrue, String hinhAnhUrl, String audio) {
-        this.idbai = idbai;
-        this.idbo = idbo;
-        this.dapanA = dapanA;
-        this.dapanB = dapanB;
-        this.dapanC = dapanC;
-        this.dapanD = dapanD;
-        this.dapanTrue = dapanTrue;
-        this.hinhAnhUrl = hinhAnhUrl;
+    public CauLuyenNghe(int lessonId, int studySetId, String answerA, String answerB, String answerC, String answerD, String correctAnswer, String imageUrl, String audio) {
+        this.lessonId = lessonId;
+        this.studySetId = studySetId;
+        this.answerA = answerA;
+        this.answerB = answerB;
+        this.answerC = answerC;
+        this.answerD = answerD;
+        this.correctAnswer = correctAnswer;
+        this.imageUrl = imageUrl;
         this.audio = audio;
     }
 
-    public int getIdbai() {
-        return idbai;
+    public int getLessonId() {
+        return lessonId;
     }
 
-    public void setIdbai(int idbai) {
-        this.idbai = idbai;
+    public void setLessonId(int lessonId) {
+        this.lessonId = lessonId;
     }
 
-    public int getIdbo() {
-        return idbo;
+    public int getStudySetId() {
+        return studySetId;
     }
 
-    public void setIdbo(int idbo) {
-        this.idbo = idbo;
+    public void setStudySetId(int studySetId) {
+        this.studySetId = studySetId;
     }
 
-    public String getDapanA() {
-        return dapanA;
+    public String getAnswerA() {
+        return answerA;
     }
 
-    public void setDapanA(String dapanA) {
-        this.dapanA = dapanA;
+    public void setAnswerA(String answerA) {
+        this.answerA = answerA;
     }
 
-    public String getDapanB() {
-        return dapanB;
+    public String getAnswerB() {
+        return answerB;
     }
 
-    public void setDapanB(String dapanB) {
-        this.dapanB = dapanB;
+    public void setAnswerB(String answerB) {
+        this.answerB = answerB;
     }
 
-    public String getDapanC() {
-        return dapanC;
+    public String getAnswerC() {
+        return answerC;
     }
 
-    public void setDapanC(String dapanC) {
-        this.dapanC = dapanC;
+    public void setAnswerC(String answerC) {
+        this.answerC = answerC;
     }
 
-    public String getDapanD() {
-        return dapanD;
+    public String getAnswerD() {
+        return answerD;
     }
 
-    public void setDapanD(String dapanD) {
-        this.dapanD = dapanD;
+    public void setAnswerD(String answerD) {
+        this.answerD = answerD;
     }
 
-    public String getDapanTrue() {
-        return dapanTrue;
+    public String getCorrectAnswer() {
+        return correctAnswer;
     }
 
-    public void setDapanTrue(String dapanTrue) {
-        this.dapanTrue = dapanTrue;
+    public void setCorrectAnswer(String correctAnswer) {
+        this.correctAnswer = correctAnswer;
     }
 
-    public String getHinhAnhUrl() {
-        return hinhAnhUrl;
+    public String getImageUrl() {
+        return imageUrl;
     }
 
-    public void setHinhAnhUrl(String hinhAnhUrl) {
-        this.hinhAnhUrl = hinhAnhUrl;
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 
     public String getAudio() {

@@ -26,8 +26,8 @@ public class DienKhuyetActivity extends AppCompatActivity {
     ImageView imgback;
     ProgressBar progressBar;
     TextView emptyState;
-    ArrayList<BoHocTap> boHocTapArrayList;
-    BoHocTapAdapter boHocTapAdapter;
+    ArrayList<BoHocTap> studySetArrayList;
+    BoHocTapAdapter studySetAdapter;
     QuestionRepository repository;
 
     @Override
@@ -39,12 +39,12 @@ public class DienKhuyetActivity extends AppCompatActivity {
         imgback = findViewById(R.id.imgVBackDK);
         progressBar = findViewById(R.id.progressBar);
         emptyState = findViewById(R.id.emptyState);
-        boHocTapArrayList = new ArrayList<>();
-        boHocTapAdapter = new BoHocTapAdapter(DienKhuyetActivity.this,
-                R.layout.row_bodienkhuyet, boHocTapArrayList);
-        listView.setAdapter(boHocTapAdapter);
+        studySetArrayList = new ArrayList<>();
+        studySetAdapter = new BoHocTapAdapter(DienKhuyetActivity.this,
+                R.layout.row_bodienkhuyet, studySetArrayList);
+        listView.setAdapter(studySetAdapter);
         repository = QuestionRepository.getInstance();
-        loadBoHocTap();
+        loadStudySets();
 
         imgback.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -60,19 +60,19 @@ public class DienKhuyetActivity extends AppCompatActivity {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
                 Intent quiz = new Intent(DienKhuyetActivity.this, FillBlanksActivity.class);
-                quiz.putExtra("BoDK", boHocTapArrayList.get(position).getIdBo());
+                quiz.putExtra("BoDK", studySetArrayList.get(position).getStudySetId());
                 startActivity(quiz);
             }
         });
     }
 
-    private void loadBoHocTap() {
-        repository.loadBoHocTap(new QuestionRepository.DataCallback<List<BoHocTap>>() {
+    private void loadStudySets() {
+        repository.loadStudySets(new QuestionRepository.DataCallback<List<BoHocTap>>() {
             @Override
             public void onSuccess(List<BoHocTap> data) {
-                boHocTapArrayList.clear();
-                boHocTapArrayList.addAll(data);
-                boHocTapAdapter.notifyDataSetChanged();
+                studySetArrayList.clear();
+                studySetArrayList.addAll(data);
+                studySetAdapter.notifyDataSetChanged();
                 progressBar.setVisibility(View.GONE);
                 emptyState.setVisibility(data.isEmpty() ? View.VISIBLE : View.GONE);
             }

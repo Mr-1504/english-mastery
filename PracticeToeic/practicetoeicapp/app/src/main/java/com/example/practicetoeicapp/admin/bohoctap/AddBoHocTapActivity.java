@@ -13,7 +13,7 @@ import com.example.practicetoeicapp.ui.UiFeedback;
 
 public class AddBoHocTapActivity extends AppCompatActivity {
     View imgBack, imgAdd;
-    EditText edtBoHocTap;
+    EditText edtName;
     QuestionRepository repository;
 
     @Override
@@ -22,7 +22,7 @@ public class AddBoHocTapActivity extends AppCompatActivity {
         setContentView(R.layout.activity_add_bohoctap);
         imgBack = findViewById(R.id.imgBackAddBHT);
         imgAdd = findViewById(R.id.imgAddBHT);
-        edtBoHocTap = findViewById(R.id.edtAddBoHocTap);
+        edtName = findViewById(R.id.edtAddBoHocTap);
         repository = QuestionRepository.getInstance();
         imgBack.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -33,7 +33,7 @@ public class AddBoHocTapActivity extends AppCompatActivity {
         imgAdd.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                String ten = edtBoHocTap.getText().toString().trim();
+                String ten = edtName.getText().toString().trim();
                 if (ten.isEmpty()) {
                     UiFeedback.showTransient(AddBoHocTapActivity.this,
                             getString(R.string.feedback_required_fields), false);
@@ -41,7 +41,7 @@ public class AddBoHocTapActivity extends AppCompatActivity {
                 }
                 final AlertDialog loading = UiFeedback.showLoading(AddBoHocTapActivity.this,
                         R.string.feedback_saving);
-                repository.createBoHocTap(ten, new QuestionRepository.DataCallback<Integer>() {
+                repository.createStudySet(ten, new QuestionRepository.DataCallback<Integer>() {
                     @Override
                     public void onSuccess(Integer data) {
                         UiFeedback.dismiss(loading);

@@ -19,13 +19,13 @@ import java.util.List;
 public class DSTuVungActivity extends AppCompatActivity {
 
     ImageView imgback;
-    GridView dstuvungs;
+    GridView vocabularyItems;
     Button Ontap;
-    ArrayList<TuVung> DStuvung;
+    ArrayList<TuVung> vocabularyList;
     DSTuVungAdapter adapter;
     QuestionRepository repository;
 
-    int idbo;
+    int studySetId;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -33,17 +33,17 @@ public class DSTuVungActivity extends AppCompatActivity {
         setContentView(R.layout.activity_ds_tuvung);
 
         Intent intent = getIntent();
-        idbo = intent.getIntExtra("idbo", 0);
+        studySetId = intent.getIntExtra("idbo", 0);
 
-        dstuvungs = findViewById(R.id.lgvTuVung);
+        vocabularyItems = findViewById(R.id.lgvTuVung);
         Ontap = findViewById(R.id.btnOnTap);
         imgback = findViewById(R.id.imgVBackDSTV);
-        DStuvung = new ArrayList<>();
+        vocabularyList = new ArrayList<>();
         adapter = new DSTuVungAdapter(DSTuVungActivity.this,
-                R.layout.row_dstuvung, DStuvung);
-        dstuvungs.setAdapter(adapter);
+                R.layout.row_dstuvung, vocabularyList);
+        vocabularyItems.setAdapter(adapter);
         repository = QuestionRepository.getInstance();
-        loadTuVung();
+        loadVocabulary();
 
         imgback.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -56,20 +56,20 @@ public class DSTuVungActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 Intent ontap = new Intent(DSTuVungActivity.this, WordMattersActivity.class);
-                ontap.putExtra("idbo", idbo);
+                ontap.putExtra("idbo", studySetId);
                 startActivity(ontap);
             }
         });
     }
 
-    private void loadTuVung() {
-        repository.loadTuVung(idbo, new QuestionRepository.DataCallback<List<TuVung>>() {
+    private void loadVocabulary() {
+        repository.loadVocabulary(studySetId, new QuestionRepository.DataCallback<List<TuVung>>() {
             @Override
             public void onSuccess(List<TuVung> data) {
-                DStuvung.clear();
-                DStuvung.addAll(data);
+                vocabularyList.clear();
+                vocabularyList.addAll(data);
                 adapter.notifyDataSetChanged();
-                if (DStuvung.isEmpty()) {
+                if (vocabularyList.isEmpty()) {
                     UiFeedback.showTransient(DSTuVungActivity.this,
                             getString(R.string.question_set_empty), false);
                 }
