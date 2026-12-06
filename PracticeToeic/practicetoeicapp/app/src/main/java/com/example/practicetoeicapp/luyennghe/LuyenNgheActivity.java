@@ -11,10 +11,10 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.example.practicetoeicapp.MainActivity;
 import com.example.practicetoeicapp.R;
 import com.example.practicetoeicapp.bohoctap.BoHocTap;
 import com.example.practicetoeicapp.bohoctap.BoHocTapAdapter;
+import com.example.practicetoeicapp.data.FirestoreContract;
 import com.example.practicetoeicapp.data.QuestionRepository;
 
 import java.util.ArrayList;
@@ -56,16 +56,13 @@ public class LuyenNgheActivity extends AppCompatActivity {
         imgback.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent intent = new Intent(LuyenNgheActivity.this, MainActivity.class);
-                intent.putExtras(getIntent());
-                startActivity(intent);
-                finish();
+                getOnBackPressedDispatcher().onBackPressed();
             }
         });
     }
 
     private void loadStudySets() {
-        repository.loadStudySets(new QuestionRepository.DataCallback<List<BoHocTap>>() {
+        repository.loadStudySetsWithContent(FirestoreContract.COL_LUYEN_NGHE, new QuestionRepository.DataCallback<List<BoHocTap>>() {
             @Override
             public void onSuccess(List<BoHocTap> data) {
                 studySetArrayList.clear();
