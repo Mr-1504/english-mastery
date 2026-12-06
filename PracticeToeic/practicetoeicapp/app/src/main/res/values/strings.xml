@@ -216,6 +216,7 @@
     <string name="auth_reset_success">Kiểm tra hộp thư đến để đặt lại mật khẩu</string>
     <string name="auth_reset_failed">Không thể gửi email đặt lại mật khẩu</string>
     <string name="ranking_title">Bảng xếp hạng</string>
+    <string name="ranking_student">Học viên</string>
     <string name="ranking_subtitle">Top học viên có điểm tích lũy cao nhất</string>
     <string name="ranking_me">Hạng của bạn</string>
     <string name="ranking_top_1">Top 1</string>
