@@ -12,6 +12,7 @@ const ALLOWED_PREFIXES = [
   "vocabulary/images/",
   "vocabulary/audio/",
   "avatars/",
+  "feedback/images/",
 ];
 
 const ALLOWED_CONTENT_TYPES = new Set([
@@ -102,8 +103,8 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Unsupported content type" }, 400);
     }
 
-    const isAvatarUpload = path.startsWith("avatars/");
-    if (!isAvatarUpload && !(await isAdmin(uid, idToken))) {
+    const isUserUpload = path.startsWith("avatars/") || path.startsWith("feedback/images/");
+    if (!isUserUpload && !(await isAdmin(uid, idToken))) {
       return json({ error: "Admin access required" }, 403);
     }
 
