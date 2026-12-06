@@ -15,6 +15,7 @@ import com.example.practicetoeicapp.MainActivity;
 import com.example.practicetoeicapp.R;
 import com.example.practicetoeicapp.bohoctap.BoHocTap;
 import com.example.practicetoeicapp.bohoctap.BoHocTapAdapter;
+import com.example.practicetoeicapp.data.FirestoreContract;
 import com.example.practicetoeicapp.data.QuestionRepository;
 
 import java.util.ArrayList;
@@ -67,7 +68,7 @@ public class DienKhuyetActivity extends AppCompatActivity {
     }
 
     private void loadStudySets() {
-        repository.loadStudySets(new QuestionRepository.DataCallback<List<BoHocTap>>() {
+        repository.loadStudySetsWithContent(FirestoreContract.COL_DIEN_KHUYET, new QuestionRepository.DataCallback<List<BoHocTap>>() {
             @Override
             public void onSuccess(List<BoHocTap> data) {
                 studySetArrayList.clear();

@@ -6,6 +6,8 @@ import com.example.practicetoeicapp.hoctuvung.TuVung;
 import com.example.practicetoeicapp.luyennghe.CauLuyenNghe;
 import com.example.practicetoeicapp.sapxepcau.CauSapXep;
 import com.example.practicetoeicapp.tracnghiem.CauTracNghiem;
+import com.google.android.gms.tasks.Task;
+import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -44,6 +46,39 @@ public class QuestionRepository {
         db.collection(FirestoreContract.COL_BO_CAU_HOI)
                 .get(Source.SERVER)
                 .addOnSuccessListener(snapshot -> callback.onSuccess(toStudySetList(snapshot)))
+                .addOnFailureListener(callback::onError);
+    }
+
+    public void loadStudySetsWithContent(String contentCollection,
+                                         DataCallback<List<BoHocTap>> callback) {
+        db.collection(FirestoreContract.COL_BO_CAU_HOI)
+                .get(Source.SERVER)
+                .addOnSuccessListener(studySetSnapshot -> {
+                    List<BoHocTap> studySets = toStudySetList(studySetSnapshot);
+                    if (studySets.isEmpty()) {
+                        callback.onSuccess(studySets);
+                        return;
+                    }
+
+                    List<Task<QuerySnapshot>> checks = new ArrayList<>();
+                    for (BoHocTap studySet : studySets) {
+                        checks.add(db.collection(contentCollection)
+                                .whereEqualTo(FirestoreContract.F_ID_BO, studySet.getStudySetId())
+                                .limit(1)
+                                .get(Source.SERVER));
+                    }
+
+                    Tasks.whenAllSuccess(checks).addOnSuccessListener(results -> {
+                        List<BoHocTap> result = new ArrayList<>();
+                        for (int i = 0; i < studySets.size(); i++) {
+                            QuerySnapshot snapshot = (QuerySnapshot) results.get(i);
+                            if (snapshot != null && !snapshot.isEmpty()) {
+                                result.add(studySets.get(i));
+                            }
+                        }
+                        callback.onSuccess(result);
+                    }).addOnFailureListener(callback::onError);
+                })
                 .addOnFailureListener(callback::onError);
     }
 
