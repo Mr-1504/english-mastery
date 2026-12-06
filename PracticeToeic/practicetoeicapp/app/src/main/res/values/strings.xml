@@ -206,6 +206,7 @@
     <string name="auth_password_required">Hãy nhập mật khẩu của bạn</string>
     <string name="auth_login_success">Đăng nhập thành công</string>
     <string name="auth_login_failed">Sai email hoặc mật khẩu</string>
+    <string name="auth_offline_auto_login">Không có kết nối mạng. Vui lòng kiểm tra lại</string>
     <string name="auth_signup_required">Vui lòng điền đầy đủ thông tin</string>
     <string name="auth_signup_success">Đăng ký thành công</string>
     <string name="auth_signup_failed">Đăng ký thất bại</string>
