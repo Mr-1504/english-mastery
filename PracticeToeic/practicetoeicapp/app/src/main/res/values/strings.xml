@@ -178,6 +178,7 @@
     <string name="form_audio_current">Audio hiện tại</string>
     <string name="form_audio_playing">Đang phát…</string>
     <string name="form_audio_error">Không phát được audio</string>
+    <string name="form_audio_retry">Không thể tải âm thanh. Vui lòng thử lại sau.</string>
     <string name="form_play_audio">Nghe thử audio</string>
     <string name="form_image_required">Chưa chọn hình</string>
     <string name="form_audio_required">Chưa chọn audio</string>
