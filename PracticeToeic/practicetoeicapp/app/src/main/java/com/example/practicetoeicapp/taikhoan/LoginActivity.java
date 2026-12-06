@@ -1,6 +1,10 @@
 package com.example.practicetoeicapp.taikhoan;
 
+import android.content.Context;
 import android.content.Intent;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -9,6 +13,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
@@ -36,7 +41,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 public class LoginActivity extends AppCompatActivity {
 
-    private static final long LOGIN_CHECK_TIMEOUT_MS = 10_000L;
+    private static final long LOGIN_CHECK_TIMEOUT_MS = 3_000L;
 
     Button btnLogin;
     TextView tvRegister, tvforgotPassword;
@@ -174,10 +179,30 @@ public class LoginActivity extends AppCompatActivity {
         if (mAuth.getCurrentUser() == null) {
             return;
         }
+        if (!isOnline()) {
+            Toast.makeText(this, R.string.auth_offline_auto_login, Toast.LENGTH_LONG).show();
+        }
         loadingDialog = UiFeedback.showLoading(this, R.string.feedback_loading);
         DB.userId = mAuth.getCurrentUser().getUid();
         DB.refreshUser(DB.userId);
         openByRole(DB.userId);
+    }
+
+    private boolean isOnline() {
+        ConnectivityManager connectivityManager =
+                (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (connectivityManager == null) {
+            return false;
+        }
+        Network activeNetwork = connectivityManager.getActiveNetwork();
+        if (activeNetwork == null) {
+            return false;
+        }
+        NetworkCapabilities capabilities =
+                connectivityManager.getNetworkCapabilities(activeNetwork);
+        return capabilities != null
+                && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
     }
 
     private void openByRole(String userId) {
