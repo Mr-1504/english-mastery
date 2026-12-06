@@ -5,8 +5,11 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.CountDownTimer;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageButton;
@@ -14,6 +17,7 @@ import android.widget.ImageView;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -32,6 +36,7 @@ import java.util.List;
 
 public class ListeningActivity extends AppCompatActivity {
     final String DATABASE_NAME = "HocNgonNgu.db";
+    private static final long AUDIO_PREPARE_TIMEOUT_MS = 10_000L;
     SQLiteDatabase database;
     DatabaseAccess DB;
     TextView txtscore, txtquestcount;
@@ -55,6 +60,13 @@ public class ListeningActivity extends AppCompatActivity {
     int answer = 0;
     int score = 0;
     int studySetId;
+    private final Handler audioHandler = new Handler(Looper.getMainLooper());
+    private Runnable audioTimeoutRunnable;
+    private boolean audioPreparing = false;
+    private boolean audioPrepared = false;
+    private boolean pendingAutoStart = false;
+    private String preparedAudioUrl;
+    private String preparingAudioUrl;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -102,17 +114,42 @@ public class ListeningActivity extends AppCompatActivity {
     }
 
     private void startQuiz() {
-        shownextquestion(questioncurrent, listeningQuestions);
-
         mediaPlayer = new MediaPlayer();
         mediaPlayer.setAudioStreamType(AudioManager.STREAM_MUSIC);
-
         mediaPlayer.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
             @Override
             public void onPrepared(MediaPlayer mp) {
-                mp.start();
+                if (!audioPreparing) {
+                    return;
+                }
+                audioPreparing = false;
+                audioPrepared = true;
+                preparedAudioUrl = preparingAudioUrl;
+                preparingAudioUrl = null;
+                cancelAudioTimeout();
+                setAudioControlsLoading(false);
+                if (pendingAutoStart) {
+                    pendingAutoStart = false;
+                    restartAudio();
+                }
             }
         });
+        mediaPlayer.setOnErrorListener(new MediaPlayer.OnErrorListener() {
+            @Override
+            public boolean onError(MediaPlayer mp, int what, int extra) {
+                handleAudioFailure();
+                return true;
+            }
+        });
+        mediaPlayer.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
+            @Override
+            public void onCompletion(MediaPlayer mp) {
+                audioPrepared = true;
+            }
+        });
+
+        shownextquestion(questioncurrent, listeningQuestions);
+
         CountDownTimer countDownTimer = new CountDownTimer(3000, 300) {
             @Override
             public void onTick(long millisUntilFinished) {
@@ -137,7 +174,7 @@ public class ListeningActivity extends AppCompatActivity {
         this.buttonPlayAudio.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                MediaPlayerUtils.playURLMedia(ListeningActivity.this, mediaPlayer, URL);
+                onPlayAudioClicked();
             }
         });
 
@@ -210,6 +247,7 @@ public class ListeningActivity extends AppCompatActivity {
                     .into(imageView);
 
             URL = listeningQuestions.get(pos).getAudio();
+            prepareAudio(URL);
 
             answer = Integer.valueOf(listeningQuestions.get(pos).getCorrectAnswer());
             btnop1.setText(listeningQuestions.get(pos).getAnswerA());
@@ -260,12 +298,125 @@ public class ListeningActivity extends AppCompatActivity {
         btnop4.setEnabled(enabled);
     }
 
+    private void onPlayAudioClicked() {
+        if (audioPreparing) {
+            return;
+        }
+        if (audioPrepared && URL.equals(preparedAudioUrl)) {
+            restartAudio();
+            return;
+        }
+        pendingAutoStart = true;
+        prepareAudio(URL);
+    }
+
+    private void prepareAudio(String url) {
+        if (mediaPlayer == null) {
+            return;
+        }
+        if (url == null || url.trim().isEmpty()) {
+            handleAudioFailure();
+            return;
+        }
+        audioPreparing = true;
+        audioPrepared = false;
+        preparedAudioUrl = null;
+        preparingAudioUrl = url;
+        setAudioControlsLoading(true);
+        scheduleAudioTimeout();
+        try {
+            mediaPlayer.reset();
+            mediaPlayer.setAudioStreamType(AudioManager.STREAM_MUSIC);
+            mediaPlayer.setDataSource(this, Uri.parse(url));
+            mediaPlayer.prepareAsync();
+        } catch (Exception e) {
+            handleAudioFailure();
+        }
+    }
+
+    private void restartAudio() {
+        try {
+            mediaPlayer.seekTo(0);
+            mediaPlayer.start();
+        } catch (Exception e) {
+            handleAudioFailure();
+        }
+    }
+
+    private void handleAudioFailure() {
+        audioPreparing = false;
+        audioPrepared = false;
+        pendingAutoStart = false;
+        preparedAudioUrl = null;
+        preparingAudioUrl = null;
+        cancelAudioTimeout();
+        if (mediaPlayer != null) {
+            try {
+                mediaPlayer.reset();
+            } catch (Exception ignored) {
+            }
+        }
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
+        setAudioControlsLoading(false);
+        Toast.makeText(this, R.string.form_audio_retry, Toast.LENGTH_LONG).show();
+    }
+
+    private void scheduleAudioTimeout() {
+        cancelAudioTimeout();
+        audioTimeoutRunnable = new Runnable() {
+            @Override
+            public void run() {
+                if (audioPreparing) {
+                    handleAudioFailure();
+                }
+            }
+        };
+        audioHandler.postDelayed(audioTimeoutRunnable, AUDIO_PREPARE_TIMEOUT_MS);
+    }
+
+    private void cancelAudioTimeout() {
+        if (audioTimeoutRunnable != null) {
+            audioHandler.removeCallbacks(audioTimeoutRunnable);
+            audioTimeoutRunnable = null;
+        }
+    }
+
+    private void setAudioControlsLoading(boolean loading) {
+        if (buttonPlayAudio == null) {
+            return;
+        }
+        buttonPlayAudio.setEnabled(!loading);
+        buttonPlayAudio.setAlpha(loading ? 0.4f : 1f);
+    }
+
+    private void resetAudioState() {
+        audioPreparing = false;
+        audioPrepared = false;
+        pendingAutoStart = false;
+        preparedAudioUrl = null;
+        preparingAudioUrl = null;
+        cancelAudioTimeout();
+    }
+
     private void doStop() {
+        resetAudioState();
         if (mediaPlayer != null && mediaPlayer.isPlaying()) {
             mediaPlayer.stop();
         }
         if (mediaPlayer != null) {
             mediaPlayer.reset();
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        resetAudioState();
+        if (mediaPlayer != null) {
+            mediaPlayer.release();
+            mediaPlayer = null;
+        }
+        super.onDestroy();
     }
 }
