@@ -55,16 +55,16 @@ public class WordMattersActivity extends AppCompatActivity {
     private int maxPresCounter = 0;
     private TextView textScreen, textQuestion, textTitle;
     private TextView tvWordCount, tvScore;
-    private ImageButton ListenTV;
+    private ImageButton buttonListen;
     private ImageView imgview;
     private Button btnquit, btnback;
-    private LinearProgressIndicator progressHTV;
-    private ArrayList<TuVung> DStuvung;
+    private LinearProgressIndicator progressVocabulary;
+    private ArrayList<TuVung> vocabularyList;
     private Animation smallbigforth;
-    private int idbo;
+    private int studySetId;
     private int score = 0;
-    private int dem;
-    private int tu = 1;
+    private int counter;
+    private int wordIndex = 1;
     private QuestionRepository repository;
     User user;
     Animation smalltobig;
@@ -77,28 +77,28 @@ public class WordMattersActivity extends AppCompatActivity {
 
         DB = DatabaseAccess.getInstance(getApplicationContext());
         repository = QuestionRepository.getInstance();
-        AnhXa();
+        bindViews();
         btnback.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 btnquit.performClick();
             }
         });
-        LayUser();
+        loadUser();
 
         Intent intent = getIntent();
-        idbo = intent.getIntExtra("idbo", 0);
-        DStuvung = new ArrayList<>();
-        loadTuVung();
+        studySetId = intent.getIntExtra("idbo", 0);
+        vocabularyList = new ArrayList<>();
+        loadVocabulary();
     }
 
-    private void loadTuVung() {
-        repository.loadTuVung(idbo, new QuestionRepository.DataCallback<List<TuVung>>() {
+    private void loadVocabulary() {
+        repository.loadVocabulary(studySetId, new QuestionRepository.DataCallback<List<TuVung>>() {
             @Override
             public void onSuccess(List<TuVung> data) {
-                DStuvung.clear();
-                DStuvung.addAll(data);
-                if (DStuvung.isEmpty()) {
+                vocabularyList.clear();
+                vocabularyList.addAll(data);
+                if (vocabularyList.isEmpty()) {
                     UiFeedback.showTransient(WordMattersActivity.this,
                             getString(R.string.question_set_empty), false);
                     finish();
@@ -127,10 +127,10 @@ public class WordMattersActivity extends AppCompatActivity {
         });
 
         showWord(0);
-        textQuestion.setText("(" + DStuvung.get(0).getLoaitu() + ") - " + "(" + DStuvung.get(0).getDichnghia() + ")");
-        textAnswer = DStuvung.get(0).getDapan();
+        textQuestion.setText("(" + vocabularyList.get(0).getWordType() + ") - " + "(" + vocabularyList.get(0).getMeaning() + ")");
+        textAnswer = vocabularyList.get(0).getAnswer();
         updateHeader();
-        URL = DStuvung.get(0).getAudio();
+        URL = vocabularyList.get(0).getAudio();
 
         smallbigforth = AnimationUtils.loadAnimation(this, R.anim.smallbigforth);
 
@@ -141,19 +141,19 @@ public class WordMattersActivity extends AppCompatActivity {
 
         keys = shuffleArray(keys);
 
-        dem = 0;
-        while (dem < keys.length) {
-            if (dem < 4) {
-                addView(((LinearLayout) findViewById(R.id.layoutParent1)), keys[dem], ((EditText) findViewById(R.id.editText)));
-            } else if (dem < 8) {
-                addView(((LinearLayout) findViewById(R.id.layoutParent2)), keys[dem], ((EditText) findViewById(R.id.editText)));
+        counter = 0;
+        while (counter < keys.length) {
+            if (counter < 4) {
+                addView(((LinearLayout) findViewById(R.id.layoutParent1)), keys[counter], ((EditText) findViewById(R.id.editText)));
+            } else if (counter < 8) {
+                addView(((LinearLayout) findViewById(R.id.layoutParent2)), keys[counter], ((EditText) findViewById(R.id.editText)));
             } else {
-                addView(((LinearLayout) findViewById(R.id.layoutParent3)), keys[dem], ((EditText) findViewById(R.id.editText)));
+                addView(((LinearLayout) findViewById(R.id.layoutParent3)), keys[counter], ((EditText) findViewById(R.id.editText)));
             }
-            dem++;
+            counter++;
         }
 
-        ListenTV.setOnClickListener(new View.OnClickListener() {
+        buttonListen.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 doStop();
@@ -179,38 +179,38 @@ public class WordMattersActivity extends AppCompatActivity {
 
     private void showWord(int position) {
         Glide.with(this)
-                .load(DStuvung.get(position).getAnhUrl())
+                .load(vocabularyList.get(position).getImageUrl())
                 .into(imgview);
         imgview.startAnimation(smalltobig);
     }
 
-    private void AnhXa() {
+    private void bindViews() {
         textQuestion = findViewById(R.id.textQuestion);
         imgview = findViewById(R.id.imgview);
         textScreen = findViewById(R.id.textScreen);
         textTitle = findViewById(R.id.textTitle);
         tvWordCount = findViewById(R.id.tvWord);
         tvScore = findViewById(R.id.tvScore);
-        ListenTV = findViewById(R.id.ListenTuVung);
+        buttonListen = findViewById(R.id.ListenTuVung);
         btnquit = findViewById(R.id.btnQuitHTV);
         btnback = findViewById(R.id.btnBackHTV);
-        progressHTV = findViewById(R.id.progressHTV);
+        progressVocabulary = findViewById(R.id.progressHTV);
     }
 
-    public void LayUser() {
+    public void loadUser() {
         database = Database.initDatabase(WordMattersActivity.this, DATABASE_NAME);
         Cursor cursor = database.rawQuery("SELECT * FROM User WHERE ID_User = ?",
-                new String[]{String.valueOf(DB.iduser)});
+                new String[]{String.valueOf(DB.userId)});
         try {
             if (cursor.moveToFirst()) {
-                String Iduser = cursor.getString(cursor.getColumnIndexOrThrow("ID_User"));
+                String userId = cursor.getString(cursor.getColumnIndexOrThrow("ID_User"));
                 String lastName = cursor.getString(cursor.getColumnIndexOrThrow("LastName"));
                 String firstName = cursor.getString(cursor.getColumnIndexOrThrow("FirstName"));
                 int Point = cursor.getInt(cursor.getColumnIndexOrThrow("Point"));
                 String Email = cursor.getString(cursor.getColumnIndexOrThrow("Email"));
-                String SDT = cursor.getString(cursor.getColumnIndexOrThrow("SDT"));
+                String phone = cursor.getString(cursor.getColumnIndexOrThrow("SDT"));
                 int Role = cursor.getInt(cursor.getColumnIndexOrThrow("Role"));
-                user = new User(Iduser, lastName, firstName, Point, Email, SDT, Role);
+                user = new User(userId, lastName, firstName, Point, Email, phone, Role);
             }
         } finally {
             cursor.close();
@@ -273,10 +273,10 @@ public class WordMattersActivity extends AppCompatActivity {
     }
 
     private void updateHeader() {
-        int total = DStuvung.size();
-        tvWordCount.setText(getString(R.string.vocab_progress, Math.min(tu, total), total));
+        int total = vocabularyList.size();
+        tvWordCount.setText(getString(R.string.vocab_progress, Math.min(wordIndex, total), total));
         tvScore.setText(getString(R.string.quiz_score, score));
-        progressHTV.setProgressCompat(total == 0 ? 0 : Math.min(tu, total) * 100 / total, true);
+        progressVocabulary.setProgressCompat(total == 0 ? 0 : Math.min(wordIndex, total) * 100 / total, true);
     }
 
     private int dp(int value) {
@@ -293,30 +293,30 @@ public class WordMattersActivity extends AppCompatActivity {
         LinearLayout linearLayout3 = findViewById(R.id.layoutParent3);
 
         if (editText.getText().toString().equals(textAnswer)) {
-            if (tu == DStuvung.size()) {
+            if (wordIndex == vocabularyList.size()) {
                 score += 5;
-                DB.capnhatdiem(DB.iduser, user.getPoint(), score);
+                DB.updateScore(DB.userId, user.getPoint(), score);
                 Intent intent = new Intent(WordMattersActivity.this, FinishHTVActivity.class);
                 intent.putExtra("score", score);
-                intent.putExtra("questiontrue", tu);
-                intent.putExtra("qcount", DStuvung.size());
+                intent.putExtra("questiontrue", wordIndex);
+                intent.putExtra("qcount", vocabularyList.size());
                 startActivity(intent);
                 finish();
                 return;
             } else {
-                if (tu > 0) doStop();
+                if (wordIndex > 0) doStop();
                 UiFeedback.showAnswer(WordMattersActivity.this, true);
-                showWord(tu);
-                textQuestion.setText("(" + DStuvung.get(tu).getLoaitu() + ") - " + "(" + DStuvung.get(tu).getDichnghia() + ")");
-                textAnswer = DStuvung.get(tu).getDapan();
-                URL = DStuvung.get(tu).getAudio();
+                showWord(wordIndex);
+                textQuestion.setText("(" + vocabularyList.get(wordIndex).getWordType() + ") - " + "(" + vocabularyList.get(wordIndex).getMeaning() + ")");
+                textAnswer = vocabularyList.get(wordIndex).getAnswer();
+                URL = vocabularyList.get(wordIndex).getAudio();
                 for (int i = 0; i < textAnswer.length(); i++) {
                     keys[i] = String.valueOf(textAnswer.charAt(i));
                 }
                 maxPresCounter = textAnswer.length();
                 editText.setText("");
                 score += 5;
-                tu++;
+                wordIndex++;
                 updateHeader();
             }
         } else {
@@ -329,16 +329,16 @@ public class WordMattersActivity extends AppCompatActivity {
         linearLayout2.removeAllViews();
         linearLayout3.removeAllViews();
 
-        dem = 0;
-        while (dem < keys.length) {
-            if (dem < 4) {
-                addView(linearLayout1, keys[dem], editText);
-            } else if (dem < 8) {
-                addView(linearLayout2, keys[dem], editText);
+        counter = 0;
+        while (counter < keys.length) {
+            if (counter < 4) {
+                addView(linearLayout1, keys[counter], editText);
+            } else if (counter < 8) {
+                addView(linearLayout2, keys[counter], editText);
             } else {
-                addView(linearLayout3, keys[dem], editText);
+                addView(linearLayout3, keys[counter], editText);
             }
-            dem++;
+            counter++;
         }
     }
 

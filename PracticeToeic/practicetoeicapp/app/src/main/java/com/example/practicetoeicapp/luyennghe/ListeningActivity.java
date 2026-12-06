@@ -41,10 +41,10 @@ public class ListeningActivity extends AppCompatActivity {
     Button btnquit;
     Button btnback;
     LinearProgressIndicator progressLN;
-    ImageView imHA;
-    private ArrayList<CauLuyenNghe> cauLuyenNghes;
+    ImageView imageView;
+    private ArrayList<CauLuyenNghe> listeningQuestions;
     private MediaPlayer mediaPlayer;
-    private ImageButton ImgBT;
+    private ImageButton buttonPlayAudio;
     private QuestionRepository repository;
 
     User user;
@@ -54,7 +54,7 @@ public class ListeningActivity extends AppCompatActivity {
     int questiontrue = 0;
     int answer = 0;
     int score = 0;
-    int idbo;
+    int studySetId;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,11 +63,11 @@ public class ListeningActivity extends AppCompatActivity {
         setContentView(R.layout.activity_quiz_listening);
         DB = DatabaseAccess.getInstance(getApplicationContext());
         repository = QuestionRepository.getInstance();
-        Anhxa();
-        LayUser();
+        bindViews();
+        loadUser();
         Intent intent = getIntent();
-        idbo = intent.getIntExtra("Bo", 0);
-        cauLuyenNghes = new ArrayList<>();
+        studySetId = intent.getIntExtra("Bo", 0);
+        listeningQuestions = new ArrayList<>();
         btnback.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -78,12 +78,12 @@ public class ListeningActivity extends AppCompatActivity {
     }
 
     private void loadQuestions() {
-        repository.loadLuyenNghe(idbo, new QuestionRepository.DataCallback<List<CauLuyenNghe>>() {
+        repository.loadListening(studySetId, new QuestionRepository.DataCallback<List<CauLuyenNghe>>() {
             @Override
             public void onSuccess(List<CauLuyenNghe> data) {
-                cauLuyenNghes.clear();
-                cauLuyenNghes.addAll(data);
-                if (cauLuyenNghes.isEmpty()) {
+                listeningQuestions.clear();
+                listeningQuestions.addAll(data);
+                if (listeningQuestions.isEmpty()) {
                     UiFeedback.showTransient(ListeningActivity.this,
                             getString(R.string.question_set_empty), false);
                     finish();
@@ -102,7 +102,7 @@ public class ListeningActivity extends AppCompatActivity {
     }
 
     private void startQuiz() {
-        shownextquestion(questioncurrent, cauLuyenNghes);
+        shownextquestion(questioncurrent, listeningQuestions);
 
         mediaPlayer = new MediaPlayer();
         mediaPlayer.setAudioStreamType(AudioManager.STREAM_MUSIC);
@@ -122,7 +122,7 @@ public class ListeningActivity extends AppCompatActivity {
             @Override
             public void onFinish() {
                 btnconfirm.setEnabled(true);
-                shownextquestion(questioncurrent, cauLuyenNghes);
+                shownextquestion(questioncurrent, listeningQuestions);
             }
         };
         btnconfirm.setOnClickListener(new View.OnClickListener() {
@@ -134,7 +134,7 @@ public class ListeningActivity extends AppCompatActivity {
             }
         });
 
-        this.ImgBT.setOnClickListener(new View.OnClickListener() {
+        this.buttonPlayAudio.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 MediaPlayerUtils.playURLMedia(ListeningActivity.this, mediaPlayer, URL);
@@ -151,7 +151,7 @@ public class ListeningActivity extends AppCompatActivity {
         });
     }
 
-    public void Anhxa() {
+    public void bindViews() {
         txtscore = findViewById(R.id.txtscoreLN);
         txtquestcount = findViewById(R.id.txtquestcountLN);
         rdgchoices = findViewById(R.id.radiochoices);
@@ -161,43 +161,43 @@ public class ListeningActivity extends AppCompatActivity {
         btnop4 = findViewById(R.id.op4);
         btnconfirm = findViewById(R.id.btnconfirmLN);
         btnquit = findViewById(R.id.btnQuitLN);
-        imHA = findViewById(R.id.imgHinh);
-        ImgBT = findViewById(R.id.ImgBT);
+        imageView = findViewById(R.id.imgHinh);
+        buttonPlayAudio = findViewById(R.id.ImgBT);
         btnback = findViewById(R.id.btnBackLN);
         progressLN = findViewById(R.id.progressLN);
     }
 
-    public void LayUser() {
+    public void loadUser() {
         database = Database.initDatabase(ListeningActivity.this, DATABASE_NAME);
         Cursor cursor = database.rawQuery("SELECT * FROM User WHERE ID_User = ?",
-                new String[]{String.valueOf(DB.iduser)});
+                new String[]{String.valueOf(DB.userId)});
         try {
             if (cursor.moveToFirst()) {
-                String Iduser = cursor.getString(cursor.getColumnIndexOrThrow("ID_User"));
+                String userId = cursor.getString(cursor.getColumnIndexOrThrow("ID_User"));
                 String lastName = cursor.getString(cursor.getColumnIndexOrThrow("LastName"));
                 String firstName = cursor.getString(cursor.getColumnIndexOrThrow("FirstName"));
                 int Point = cursor.getInt(cursor.getColumnIndexOrThrow("Point"));
                 String Email = cursor.getString(cursor.getColumnIndexOrThrow("Email"));
-                String SDT = cursor.getString(cursor.getColumnIndexOrThrow("SDT"));
+                String phone = cursor.getString(cursor.getColumnIndexOrThrow("SDT"));
                 int Role = cursor.getInt(cursor.getColumnIndexOrThrow("Role"));
-                user = new User(Iduser, lastName, firstName, Point, Email, SDT, Role);
+                user = new User(userId, lastName, firstName, Point, Email, phone, Role);
             }
         } finally {
             cursor.close();
         }
     }
 
-    public void shownextquestion(int pos, ArrayList<CauLuyenNghe> cauLuyenNghes) {
+    public void shownextquestion(int pos, ArrayList<CauLuyenNghe> listeningQuestions) {
         if (pos > 0) doStop();
-        int total = cauLuyenNghes.size();
+        int total = listeningQuestions.size();
         int current = Math.min(questioncurrent + 1, total);
         txtquestcount.setText(getString(R.string.quiz_progress, current, total));
         progressLN.setProgressCompat(total == 0 ? 0 : current * 100 / total, true);
         rdgchoices.clearCheck();
         resetOptions();
         setOptionsEnabled(true);
-        if (pos == cauLuyenNghes.size()) {
-            DB.capnhatdiem(DB.iduser, user.getPoint(), score);
+        if (pos == listeningQuestions.size()) {
+            DB.updateScore(DB.userId, user.getPoint(), score);
             Intent intent = new Intent(ListeningActivity.this, FinishQuizLSActivity.class);
             intent.putExtra("score", score);
             intent.putExtra("questiontrue", questiontrue);
@@ -206,16 +206,16 @@ public class ListeningActivity extends AppCompatActivity {
             finish();
         } else {
             Glide.with(this)
-                    .load(cauLuyenNghes.get(pos).getHinhAnhUrl())
-                    .into(imHA);
+                    .load(listeningQuestions.get(pos).getImageUrl())
+                    .into(imageView);
 
-            URL = cauLuyenNghes.get(pos).getAudio();
+            URL = listeningQuestions.get(pos).getAudio();
 
-            answer = Integer.valueOf(cauLuyenNghes.get(pos).getDapanTrue());
-            btnop1.setText(cauLuyenNghes.get(pos).getDapanA());
-            btnop2.setText(cauLuyenNghes.get(pos).getDapanB());
-            btnop3.setText(cauLuyenNghes.get(pos).getDapanC());
-            btnop4.setText(cauLuyenNghes.get(pos).getDapanD());
+            answer = Integer.valueOf(listeningQuestions.get(pos).getCorrectAnswer());
+            btnop1.setText(listeningQuestions.get(pos).getAnswerA());
+            btnop2.setText(listeningQuestions.get(pos).getAnswerB());
+            btnop3.setText(listeningQuestions.get(pos).getAnswerC());
+            btnop4.setText(listeningQuestions.get(pos).getAnswerD());
         }
     }
 

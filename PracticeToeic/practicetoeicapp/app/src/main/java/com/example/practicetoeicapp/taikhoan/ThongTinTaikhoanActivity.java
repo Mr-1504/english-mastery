@@ -39,10 +39,10 @@ public class ThongTinTaikhoanActivity extends AppCompatActivity {
     DatabaseAccess DB;
     SQLiteDatabase database;
     ImageView imghome, imageViewProfile;
-    EditText tvLastName, tvFirstName, tvEmail, tvSdt;
-    TextView tvtaikhoan, tvTen,tvPoint;
-    Button btnCapNhat;
-    String iduser;
+    EditText tvLastName, tvFirstName, tvEmail, tvPhone;
+    TextView tvAccount, textName,tvPoint;
+    Button btnUpdate;
+    String userId;
     User user;
     private AlertDialog loadingDialog;
     private final ActivityResultLauncher<String[]> pickAvatarLauncher =
@@ -52,14 +52,14 @@ public class ThongTinTaikhoanActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_thong_tin_taikhoan);
         DB = DatabaseAccess.getInstance(getApplicationContext());
-        AnhXa();
-        iduser = DB.iduser;
-        LayUser();
+        bindViews();
+        userId = DB.userId;
+        loadUser();
 
-        btnCapNhat.setOnClickListener(new View.OnClickListener() {
+        btnUpdate.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                CapNhatThongTin();
+                updateProfile();
             }
         });
 
@@ -89,16 +89,16 @@ public class ThongTinTaikhoanActivity extends AppCompatActivity {
         });
 
     }
-    private void AnhXa()
+    private void bindViews()
     {
         tvLastName = findViewById(R.id.textIntEdtLastName);
         tvFirstName = findViewById(R.id.textIntEdtFirstName);
         tvEmail = findViewById(R.id.textIntEdtEmail);
-        tvSdt = findViewById(R.id.textIntEdtSdt);
-        tvtaikhoan = findViewById(R.id.tVusername);
-        tvTen = findViewById(R.id.textViewTen);
+        tvPhone = findViewById(R.id.textIntEdtSdt);
+        tvAccount = findViewById(R.id.tVusername);
+        textName = findViewById(R.id.textViewTen);
         tvPoint = findViewById(R.id.textviewPoint);
-        btnCapNhat = findViewById(R.id.buttonCapNhat);
+        btnUpdate = findViewById(R.id.buttonCapNhat);
         imghome = findViewById(R.id.imgHOME);
         imageViewProfile = findViewById(R.id.imageViewProfile);
 
@@ -106,17 +106,17 @@ public class ThongTinTaikhoanActivity extends AppCompatActivity {
         imageViewProfile.setOnClickListener(v -> pickAvatarLauncher.launch(new String[]{"image/*"}));
 
     }
-    private void CapNhatThongTin()
+    private void updateProfile()
     {
         String lastName = tvLastName.getText().toString().trim();
         String firstName = tvFirstName.getText().toString().trim();
-        String sdt = tvSdt.getText().toString().trim();
-        if(lastName.isEmpty() || firstName.isEmpty() || sdt.isEmpty())
+        String phone = tvPhone.getText().toString().trim();
+        if(lastName.isEmpty() || firstName.isEmpty() || phone.isEmpty())
         {
             UiFeedback.showTransient(this, getString(R.string.account_update_error), false);
         }
         else{
-            Boolean checkupdate = DB.capnhatthongtin(DB.iduser, lastName, firstName, sdt);
+            Boolean checkupdate = DB.updateProfileInfo(DB.userId, lastName, firstName, phone);
             if(checkupdate == true)
             {
                 UiFeedback.showTransient(this, getString(R.string.account_update_success), true);
@@ -127,33 +127,33 @@ public class ThongTinTaikhoanActivity extends AppCompatActivity {
         }
 
     }
-    private void TruyenThongTin(){
+    private void bindUserInfo(){
         tvLastName.setText(user.getLastName());
         tvFirstName.setText(user.getFirstName());
-        tvTen.setText(user.getFullName());
-        tvtaikhoan.setText(user.getEmail());
+        textName.setText(user.getFullName());
+        tvAccount.setText(user.getEmail());
         tvPoint.setText(String.valueOf(user.getPoint()));
         tvEmail.setText(user.getEmail());
-        tvSdt.setText(user.getSDT());
+        tvPhone.setText(user.getPhone());
 
     }
 
-    public void LayUser()
+    public void loadUser()
     {
         database = Database.initDatabase(ThongTinTaikhoanActivity.this, DATABASE_NAME);
-        Cursor cursor = database.rawQuery("SELECT * FROM User WHERE ID_User = ?",new String[]{String.valueOf(DB.iduser)});
+        Cursor cursor = database.rawQuery("SELECT * FROM User WHERE ID_User = ?",new String[]{String.valueOf(DB.userId)});
         try {
             if (cursor.moveToNext()) {
-                String Iduser = cursor.getString(cursor.getColumnIndexOrThrow("ID_User"));
+                String userId = cursor.getString(cursor.getColumnIndexOrThrow("ID_User"));
                 String lastName = cursor.getString(cursor.getColumnIndexOrThrow("LastName"));
                 String firstName = cursor.getString(cursor.getColumnIndexOrThrow("FirstName"));
                 int Point = cursor.getInt(cursor.getColumnIndexOrThrow("Point"));
                 String Email = cursor.getString(cursor.getColumnIndexOrThrow("Email"));
-                String SDT = cursor.getString(cursor.getColumnIndexOrThrow("SDT"));
+                String phone = cursor.getString(cursor.getColumnIndexOrThrow("SDT"));
                 int Role = cursor.getInt(cursor.getColumnIndexOrThrow("Role"));
-                user = new User(Iduser, lastName, firstName, Point, Email, SDT, Role);
+                user = new User(userId, lastName, firstName, Point, Email, phone, Role);
 
-                TruyenThongTin();
+                bindUserInfo();
             }
         } finally {
             cursor.close();
@@ -162,8 +162,8 @@ public class ThongTinTaikhoanActivity extends AppCompatActivity {
     }
 
     private void loadAvatarFromFirebase() {
-        if (iduser == null) return;
-        DatabaseReference ref = FirebaseDatabase.getInstance().getReference("User").child(iduser).child("avatarUrl");
+        if (userId == null) return;
+        DatabaseReference ref = FirebaseDatabase.getInstance().getReference("User").child(userId).child("avatarUrl");
         ref.addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(DataSnapshot snapshot) {
@@ -199,8 +199,8 @@ public class ThongTinTaikhoanActivity extends AppCompatActivity {
     }
 
     private void onAvatarPicked(Uri uri) {
-        if (uri == null || iduser == null) {
-            AppLogger.e("ThongTinTK", "onAvatarPicked skipped: uri=" + uri + ", iduser=" + iduser);
+        if (uri == null || userId == null) {
+            AppLogger.e("ThongTinTK", "onAvatarPicked skipped: uri=" + uri + ", iduser=" + userId);
             return;
         }
         AppLogger.d("ThongTinTK", "onAvatarPicked uri=" + uri);
@@ -211,14 +211,14 @@ public class ThongTinTaikhoanActivity extends AppCompatActivity {
             AppLogger.d("ThongTinTK", "persist uri permission not granted: " + e.getMessage());
         }
         loadingDialog = UiFeedback.showLoading(this, R.string.feedback_uploading_image);
-        String prefix = MediaTypeUtil.PREFIX_AVATARS + iduser + "/";
+        String prefix = MediaTypeUtil.PREFIX_AVATARS + userId + "/";
         SupabaseStorageRepository.getInstance().uploadImage(this, uri, prefix,
                 new SupabaseStorageRepository.UploadCallback() {
                     @Override
                     public void onSuccess(String publicUrl) {
                         AppLogger.d("ThongTinTK", "avatar upload success: " + publicUrl);
                         UiFeedback.dismiss(loadingDialog);
-                        DB.capnhatAvatar(iduser, publicUrl);
+                        DB.updateAvatar(userId, publicUrl);
                         if (user != null) {
                             user.setAvatarUrl(publicUrl);
                         }

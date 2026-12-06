@@ -56,24 +56,24 @@ public class AdminBoHocTapAdapter extends BaseAdapter {
             holder = (ViewHolder) convertView.getTag();
         }
 
-        BoHocTap boHocTap = list.get(position);
-        holder.title.setText(boHocTap.getTenBo());
+        BoHocTap studySet = list.get(position);
+        holder.title.setText(studySet.getName());
         holder.edit.setOnClickListener(v -> {
             Intent intent = new Intent(context, EditBoHocTapActivity.class);
-            intent.putExtra("ID_BHT", boHocTap.getIdBo());
+            intent.putExtra("ID_BHT", studySet.getStudySetId());
             context.startActivity(intent);
         });
-        holder.delete.setOnClickListener(v -> confirmDelete(boHocTap));
+        holder.delete.setOnClickListener(v -> confirmDelete(studySet));
         return convertView;
     }
 
-    private void confirmDelete(BoHocTap boHocTap) {
+    private void confirmDelete(BoHocTap studySet) {
         new MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.admin_delete_title)
                 .setMessage(R.string.admin_delete_message)
                 .setNegativeButton(R.string.admin_cancel, null)
                 .setPositiveButton(R.string.admin_delete_confirm, (dialog, which) ->
-                        repository.deleteBoHocTap(boHocTap.getIdBo(),
+                        repository.deleteStudySet(studySet.getStudySetId(),
                                 new QuestionRepository.DataCallback<Void>() {
                                     @Override
                                     public void onSuccess(Void data) {
@@ -92,7 +92,7 @@ public class AdminBoHocTapAdapter extends BaseAdapter {
     }
 
     private void reload() {
-        repository.loadBoHocTap(new QuestionRepository.DataCallback<List<BoHocTap>>() {
+        repository.loadStudySets(new QuestionRepository.DataCallback<List<BoHocTap>>() {
             @Override
             public void onSuccess(List<BoHocTap> data) {
                 list.clear();

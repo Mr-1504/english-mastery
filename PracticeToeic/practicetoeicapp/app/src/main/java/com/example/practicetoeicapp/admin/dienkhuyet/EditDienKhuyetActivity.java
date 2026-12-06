@@ -16,7 +16,7 @@ import java.util.Arrays;
 
 public class EditDienKhuyetActivity extends AppCompatActivity {
     View imgBack, imgEdit;
-    EditText edtNoiDung, edtGoiY, edtDapAn;
+    EditText edtContent, edtHint, edtAnswer;
     QuestionRepository repository;
     int idDK;
 
@@ -26,21 +26,21 @@ public class EditDienKhuyetActivity extends AppCompatActivity {
         setContentView(R.layout.activity_edit_dienkhuyet);
         imgBack = findViewById(R.id.imgBackEditDK);
         imgEdit = findViewById(R.id.imgEditDK);
-        edtNoiDung = findViewById(R.id.edtCauHoiEditDK);
-        edtGoiY = findViewById(R.id.edtGoiYEditDK);
-        edtDapAn = findViewById(R.id.edtDapAnEditDK);
+        edtContent = findViewById(R.id.edtCauHoiEditDK);
+        edtHint = findViewById(R.id.edtGoiYEditDK);
+        edtAnswer = findViewById(R.id.edtDapAnEditDK);
         repository = QuestionRepository.getInstance();
         idDK = getIntent().getIntExtra("ID_DK", -1);
-        loadDienKhuyet();
+        loadFillBlanks();
     }
 
-    private void loadDienKhuyet() {
-        repository.loadDienKhuyetById(idDK, new QuestionRepository.DataCallback<CauDienKhuyet>() {
+    private void loadFillBlanks() {
+        repository.loadFillBlankById(idDK, new QuestionRepository.DataCallback<CauDienKhuyet>() {
             @Override
-            public void onSuccess(CauDienKhuyet dienKhuyet) {
-                edtNoiDung.setText(dienKhuyet.getNoidung());
-                edtGoiY.setText(dienKhuyet.getGoiy());
-                edtDapAn.setText(dienKhuyet.getDapan());
+            public void onSuccess(CauDienKhuyet fillBlank) {
+                edtContent.setText(fillBlank.getContent());
+                edtHint.setText(fillBlank.getHint());
+                edtAnswer.setText(fillBlank.getAnswer());
                 imgBack.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
@@ -50,23 +50,23 @@ public class EditDienKhuyetActivity extends AppCompatActivity {
                 imgEdit.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
-                        String noidung = edtNoiDung.getText().toString().trim();
-                        String dapan = edtDapAn.getText().toString().trim();
-                        String goiy = edtGoiY.getText().toString().trim();
-                        if (noidung.isEmpty() || dapan.isEmpty() || goiy.isEmpty()) {
+                        String content = edtContent.getText().toString().trim();
+                        String answer = edtAnswer.getText().toString().trim();
+                        String hint = edtHint.getText().toString().trim();
+                        if (content.isEmpty() || answer.isEmpty() || hint.isEmpty()) {
                             UiFeedback.showTransient(EditDienKhuyetActivity.this,
                                     getString(R.string.feedback_required_fields), false);
                             return;
                         }
-                        if (!checkDapAnInGoiY(dapan, goiy)) {
+                        if (!checkAnswerInHint(answer, hint)) {
                             UiFeedback.showTransient(EditDienKhuyetActivity.this,
                                     getString(R.string.feedback_invalid_answer), false);
                             return;
                         }
                         final AlertDialog loading = UiFeedback.showLoading(EditDienKhuyetActivity.this,
                                 R.string.feedback_saving);
-                        repository.updateDienKhuyet(dienKhuyet.getIdcau(), dienKhuyet.getIdbo(),
-                                noidung, dapan, goiy,
+                        repository.updateFillBlank(fillBlank.getQuestionId(), fillBlank.getStudySetId(),
+                                content, answer, hint,
                                 new QuestionRepository.DataCallback<Void>() {
                                     @Override
                                     public void onSuccess(Void data) {
@@ -96,10 +96,10 @@ public class EditDienKhuyetActivity extends AppCompatActivity {
         });
     }
 
-    private boolean checkDapAnInGoiY(String dapan, String goiy) {
-        goiy = goiy.replaceAll("\\W", " ");
-        goiy = goiy.trim().replaceAll("\\s{2,}", " ");
-        String[] dapAn = goiy.split(" ");
-        return Arrays.asList(dapAn).contains(dapan);
+    private boolean checkAnswerInHint(String answer, String hint) {
+        hint = hint.replaceAll("\\W", " ");
+        hint = hint.trim().replaceAll("\\s{2,}", " ");
+        String[] hintWords = hint.split(" ");
+        return Arrays.asList(hintWords).contains(answer);
     }
 }

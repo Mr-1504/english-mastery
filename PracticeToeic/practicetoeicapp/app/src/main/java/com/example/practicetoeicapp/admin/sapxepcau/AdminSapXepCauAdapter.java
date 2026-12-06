@@ -56,30 +56,30 @@ public class AdminSapXepCauAdapter extends BaseAdapter {
             holder = (ViewHolder) convertView.getTag();
         }
 
-        CauSapXep cauSapXep = list.get(position);
-        holder.title.setText(cauSapXep.getDapan());
+        CauSapXep sentenceArrangementQuestion = list.get(position);
+        holder.title.setText(sentenceArrangementQuestion.getAnswer());
         holder.edit.setOnClickListener(v -> {
             Intent intent = new Intent(context, EditSapXepCauActivity.class);
-            intent.putExtra("ID_SXC", cauSapXep.getIdcau());
+            intent.putExtra("ID_SXC", sentenceArrangementQuestion.getQuestionId());
             context.startActivity(intent);
         });
-        holder.delete.setOnClickListener(v -> confirmDelete(cauSapXep));
+        holder.delete.setOnClickListener(v -> confirmDelete(sentenceArrangementQuestion));
         return convertView;
     }
 
-    private void confirmDelete(CauSapXep cauSapXep) {
+    private void confirmDelete(CauSapXep sentenceArrangementQuestion) {
         new MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.admin_delete_title)
                 .setMessage(R.string.admin_delete_message)
                 .setNegativeButton(R.string.admin_cancel, null)
                 .setPositiveButton(R.string.admin_delete_confirm, (dialog, which) ->
-                        repository.deleteSapXepCau(cauSapXep.getIdcau(),
+                        repository.deleteSentenceArrangement(sentenceArrangementQuestion.getQuestionId(),
                                 new QuestionRepository.DataCallback<Void>() {
                                     @Override
                                     public void onSuccess(Void data) {
                                         UiFeedback.showTransient((Activity) context,
                                                 context.getString(R.string.admin_delete_success), true);
-                                        reload(cauSapXep.getIdbo());
+                                        reload(sentenceArrangementQuestion.getStudySetId());
                                     }
 
                                     @Override
@@ -91,8 +91,8 @@ public class AdminSapXepCauAdapter extends BaseAdapter {
                 .show();
     }
 
-    private void reload(int idBo) {
-        repository.loadSapXepCau(idBo, new QuestionRepository.DataCallback<List<CauSapXep>>() {
+    private void reload(int studySetId) {
+        repository.loadSentenceArrangement(studySetId, new QuestionRepository.DataCallback<List<CauSapXep>>() {
             @Override
             public void onSuccess(List<CauSapXep> data) {
                 list.clear();

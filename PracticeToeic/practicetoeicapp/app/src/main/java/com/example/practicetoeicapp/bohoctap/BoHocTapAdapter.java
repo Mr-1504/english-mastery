@@ -14,17 +14,17 @@ import java.util.List;
 public class BoHocTapAdapter extends BaseAdapter {
     private Context context;
     private int layout;
-    private List<BoHocTap> boHocTapList;
+    private List<BoHocTap> studySetList;
 
-    public BoHocTapAdapter(Context context, int layout, List<BoHocTap> boHocTapList) {
+    public BoHocTapAdapter(Context context, int layout, List<BoHocTap> studySetList) {
         this.context = context;
         this.layout = layout;
-        this.boHocTapList = boHocTapList;
+        this.studySetList = studySetList;
     }
 
     @Override
     public int getCount() {
-        return boHocTapList.size();
+        return studySetList.size();
     }
 
     @Override
@@ -38,7 +38,7 @@ public class BoHocTapAdapter extends BaseAdapter {
     }
 
     private class ViewHolder{
-        TextView txtTenBo;
+        TextView textName;
     }
 
     @Override
@@ -48,13 +48,13 @@ public class BoHocTapAdapter extends BaseAdapter {
             holder = new ViewHolder();
             LayoutInflater inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
             convertView = inflater.inflate(layout,null);
-            holder.txtTenBo = (TextView) convertView.findViewById(R.id.tvTenBo);
+            holder.textName = (TextView) convertView.findViewById(R.id.tvTenBo);
             convertView.setTag(holder);
         }else {
             holder = (ViewHolder) convertView.getTag();
         }
-        BoHocTap BoHT = boHocTapList.get(position);
-        holder.txtTenBo.setText(BoHT.getTenBo());
+        BoHocTap studySet = studySetList.get(position);
+        holder.textName.setText(studySet.getName());
         return convertView;
     }
 }

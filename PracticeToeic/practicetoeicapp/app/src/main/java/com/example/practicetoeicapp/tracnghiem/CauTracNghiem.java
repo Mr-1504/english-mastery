@@ -3,87 +3,87 @@ package com.example.practicetoeicapp.tracnghiem;
 import java.io.Serializable;
 
 public class CauTracNghiem implements Serializable {
-    private int idcau;
-    private int idbo;
-    private String noidung;
-    private String dapanA;
-    private String dapanB;
-    private String dapanC;
-    private String dapanD;
-    private String dapanTrue;
+    private int questionId;
+    private int studySetId;
+    private String content;
+    private String answerA;
+    private String answerB;
+    private String answerC;
+    private String answerD;
+    private String correctAnswer;
 
-    public CauTracNghiem(int idcau, int idbo, String noidung, String dapanA, String dapanB, String dapanC, String dapanD, String dapanTrue) {
-        this.idcau = idcau;
-        this.idbo = idbo;
-        this.noidung = noidung;
-        this.dapanA = dapanA;
-        this.dapanB = dapanB;
-        this.dapanC = dapanC;
-        this.dapanD = dapanD;
-        this.dapanTrue = dapanTrue;
+    public CauTracNghiem(int questionId, int studySetId, String content, String answerA, String answerB, String answerC, String answerD, String correctAnswer) {
+        this.questionId = questionId;
+        this.studySetId = studySetId;
+        this.content = content;
+        this.answerA = answerA;
+        this.answerB = answerB;
+        this.answerC = answerC;
+        this.answerD = answerD;
+        this.correctAnswer = correctAnswer;
     }
 
-    public int getIdcau() {
-        return idcau;
+    public int getQuestionId() {
+        return questionId;
     }
 
-    public void setIdcau(int idcau) {
-        this.idcau = idcau;
+    public void setQuestionId(int questionId) {
+        this.questionId = questionId;
     }
 
-    public int getIdbo() {
-        return idbo;
+    public int getStudySetId() {
+        return studySetId;
     }
 
-    public void setIdbo(int idbo) {
-        this.idbo = idbo;
+    public void setStudySetId(int studySetId) {
+        this.studySetId = studySetId;
     }
 
-    public String getNoidung() {
-        return noidung;
+    public String getContent() {
+        return content;
     }
 
-    public void setNoidung(String noidung) {
-        this.noidung = noidung;
+    public void setContent(String content) {
+        this.content = content;
     }
 
-    public String getDapanA() {
-        return dapanA;
+    public String getAnswerA() {
+        return answerA;
     }
 
-    public void setDapanA(String dapanA) {
-        this.dapanA = dapanA;
+    public void setAnswerA(String answerA) {
+        this.answerA = answerA;
     }
 
-    public String getDapanB() {
-        return dapanB;
+    public String getAnswerB() {
+        return answerB;
     }
 
-    public void setDapanB(String dapanB) {
-        this.dapanB = dapanB;
+    public void setAnswerB(String answerB) {
+        this.answerB = answerB;
     }
 
-    public String getDapanC() {
-        return dapanC;
+    public String getAnswerC() {
+        return answerC;
     }
 
-    public void setDapanC(String dapanC) {
-        this.dapanC = dapanC;
+    public void setAnswerC(String answerC) {
+        this.answerC = answerC;
     }
 
-    public String getDapanD() {
-        return dapanD;
+    public String getAnswerD() {
+        return answerD;
     }
 
-    public void setDapanD(String dapanD) {
-        this.dapanD = dapanD;
+    public void setAnswerD(String answerD) {
+        this.answerD = answerD;
     }
 
-    public String getDapanTrue() {
-        return dapanTrue;
+    public String getCorrectAnswer() {
+        return correctAnswer;
     }
 
-    public void setDapanTrue(String dapanTrue) {
-        this.dapanTrue = dapanTrue;
+    public void setCorrectAnswer(String correctAnswer) {
+        this.correctAnswer = correctAnswer;
     }
 }
