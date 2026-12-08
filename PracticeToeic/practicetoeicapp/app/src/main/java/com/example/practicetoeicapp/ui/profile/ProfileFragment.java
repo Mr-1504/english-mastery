@@ -31,6 +31,8 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Locale;
 
 public class ProfileFragment extends Fragment {
@@ -41,7 +43,7 @@ public class ProfileFragment extends Fragment {
     private TextView tvProfileName;
     private TextView tvProfileEmail;
     private TextView tvProfilePoint;
-    private TextView tvProfileRole;
+    private TextView tvProfileRank;
     private TextView tvRole;
     private TextView tvThemeValue;
     private TextView profileAvatar;
@@ -61,7 +63,7 @@ public class ProfileFragment extends Fragment {
         tvProfileName = root.findViewById(R.id.tvProfileName);
         tvProfileEmail = root.findViewById(R.id.tvProfileEmail);
         tvProfilePoint = root.findViewById(R.id.tvProfilePoint);
-        tvProfileRole = root.findViewById(R.id.tvProfileRole);
+        tvProfileRank = root.findViewById(R.id.tvProfileRank);
         tvRole = root.findViewById(R.id.tvRole);
         tvThemeValue = root.findViewById(R.id.tvThemeValue);
         profileAvatar = root.findViewById(R.id.profileAvatar);
@@ -150,11 +152,11 @@ public class ProfileFragment extends Fragment {
                 ? getString(R.string.profile_admin)
                 : getString(R.string.profile_member);
         tvRole.setText(roleLabel);
-        tvProfileRole.setText(roleLabel);
 
         boolean isAdmin = role == 0;
         rowAdmin.setVisibility(isAdmin ? View.VISIBLE : View.GONE);
         dividerAdmin.setVisibility(isAdmin ? View.VISIBLE : View.GONE);
+        loadRank();
     }
 
     private void loadAvatar(String initial) {
@@ -181,6 +183,44 @@ public class ProfileFragment extends Fragment {
             public void onCancelled(DatabaseError error) {
             }
         });
+    }
+
+    private void loadRank() {
+        if (DB == null || DB.userId == null || DB.userId.isEmpty() || tvProfileRank == null) {
+            return;
+        }
+        tvProfileRank.setText("--");
+        FirebaseDatabase.getInstance().getReference("User").orderByChild("point")
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        if (!isAdded() || tvProfileRank == null) {
+                            return;
+                        }
+                        ArrayList<String> rankedUserIds = new ArrayList<>();
+                        for (DataSnapshot dataSnapshot : snapshot.getChildren()) {
+                            Long roleValue = dataSnapshot.child("role").getValue(Long.class);
+                            if (roleValue != null && roleValue == 0) {
+                                continue;
+                            }
+                            String uid = dataSnapshot.getKey();
+                            if (uid != null) {
+                                rankedUserIds.add(uid);
+                            }
+                        }
+                        Collections.reverse(rankedUserIds);
+                        int index = rankedUserIds.indexOf(DB.userId);
+                        tvProfileRank.setText(index >= 0 ? "#" + (index + 1) : "--");
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                        if (!isAdded() || tvProfileRank == null) {
+                            return;
+                        }
+                        tvProfileRank.setText("--");
+                    }
+                });
     }
 
     private void confirmLogout() {
