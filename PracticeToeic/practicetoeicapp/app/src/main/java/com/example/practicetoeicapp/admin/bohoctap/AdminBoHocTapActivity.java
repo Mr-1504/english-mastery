@@ -41,12 +41,12 @@ public class AdminBoHocTapActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        loadBoHocTap();
+        loadStudySets();
     }
 
-    private void loadBoHocTap() {
+    private void loadStudySets() {
         listController.showLoading();
-        repository.loadBoHocTap(new QuestionRepository.DataCallback<List<BoHocTap>>() {
+        repository.loadStudySets(new QuestionRepository.DataCallback<List<BoHocTap>>() {
             @Override
             public void onSuccess(List<BoHocTap> data) {
                 listBHT.clear();

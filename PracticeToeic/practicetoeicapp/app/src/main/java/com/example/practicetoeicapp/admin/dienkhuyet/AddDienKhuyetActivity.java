@@ -15,9 +15,9 @@ import java.util.Arrays;
 
 public class AddDienKhuyetActivity extends AppCompatActivity {
     View imgBack, imgAdd;
-    EditText edtNoiDung, edtGoiY, edtDapAn;
+    EditText edtContent, edtHint, edtAnswer;
     QuestionRepository repository;
-    int idBDK = 0;
+    int studySetId = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -25,11 +25,11 @@ public class AddDienKhuyetActivity extends AppCompatActivity {
         setContentView(R.layout.activity_add_dienkhuyet);
         imgBack = findViewById(R.id.imgBackAddDK);
         imgAdd = findViewById(R.id.imgAddDK);
-        edtNoiDung = findViewById(R.id.edtCauHoiAddDK);
-        edtGoiY = findViewById(R.id.edtGoiYAddDK);
-        edtDapAn = findViewById(R.id.edtDapAnAddDK);
+        edtContent = findViewById(R.id.edtCauHoiAddDK);
+        edtHint = findViewById(R.id.edtGoiYAddDK);
+        edtAnswer = findViewById(R.id.edtDapAnAddDK);
         repository = QuestionRepository.getInstance();
-        idBDK = getIntent().getIntExtra("idBoDienKhuyet", -1);
+        studySetId = getIntent().getIntExtra("idBoDienKhuyet", -1);
         imgBack.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -39,22 +39,22 @@ public class AddDienKhuyetActivity extends AppCompatActivity {
         imgAdd.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                String noidung = edtNoiDung.getText().toString().trim();
-                String dapan = edtDapAn.getText().toString().trim();
-                String goiy = edtGoiY.getText().toString().trim();
-                if (noidung.isEmpty() || dapan.isEmpty() || goiy.isEmpty()) {
+                String content = edtContent.getText().toString().trim();
+                String answer = edtAnswer.getText().toString().trim();
+                String hint = edtHint.getText().toString().trim();
+                if (content.isEmpty() || answer.isEmpty() || hint.isEmpty()) {
                     UiFeedback.showTransient(AddDienKhuyetActivity.this,
                             getString(R.string.feedback_required_fields), false);
                     return;
                 }
-                if (!checkDapAnInGoiY(dapan, goiy)) {
+                if (!checkAnswerInHint(answer, hint)) {
                     UiFeedback.showTransient(AddDienKhuyetActivity.this,
                             getString(R.string.feedback_invalid_answer), false);
                     return;
                 }
                 final AlertDialog loading = UiFeedback.showLoading(AddDienKhuyetActivity.this,
                         R.string.feedback_saving);
-                repository.createDienKhuyet(idBDK, noidung, dapan, goiy,
+                repository.createFillBlank(studySetId, content, answer, hint,
                         new QuestionRepository.DataCallback<Integer>() {
                             @Override
                             public void onSuccess(Integer data) {
@@ -75,10 +75,10 @@ public class AddDienKhuyetActivity extends AppCompatActivity {
         });
     }
 
-    private boolean checkDapAnInGoiY(String dapan, String goiy) {
-        goiy = goiy.replaceAll("\\W", " ");
-        goiy = goiy.trim().replaceAll("\\s{2,}", " ");
-        String[] dapAn = goiy.split(" ");
-        return Arrays.asList(dapAn).contains(dapan);
+    private boolean checkAnswerInHint(String answer, String hint) {
+        hint = hint.replaceAll("\\W", " ");
+        hint = hint.trim().replaceAll("\\s{2,}", " ");
+        String[] hintWords = hint.split(" ");
+        return Arrays.asList(hintWords).contains(answer);
     }
 }

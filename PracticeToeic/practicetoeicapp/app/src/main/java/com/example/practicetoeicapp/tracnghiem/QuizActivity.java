@@ -20,6 +20,8 @@ import com.example.practicetoeicapp.data.QuestionRepository;
 import com.example.practicetoeicapp.database.Database;
 import com.example.practicetoeicapp.database.DatabaseAccess;
 import com.example.practicetoeicapp.taikhoan.User;
+import com.example.practicetoeicapp.ui.AnswerReviewItem;
+import com.example.practicetoeicapp.ui.AnswerReviewUi;
 import com.example.practicetoeicapp.ui.UiFeedback;
 
 import java.util.ArrayList;
@@ -37,12 +39,13 @@ public class QuizActivity extends AppCompatActivity {
     Button btnquit;
     Button btnback;
     LinearProgressIndicator progressTN;
-    private ArrayList<CauTracNghiem> cauTracNghiems;
+    private ArrayList<CauTracNghiem> multipleChoiceQuestions;
+    private final ArrayList<AnswerReviewItem> reviewItems = new ArrayList<>();
     int questioncurrent = 0;
     int questiontrue = 0;
     int answer = 0;
     int score = 0;
-    int idbo;
+    int studySetId;
     QuestionRepository repository;
 
     User user;
@@ -53,14 +56,14 @@ public class QuizActivity extends AppCompatActivity {
         setContentView(R.layout.activity_quiz);
         DB = DatabaseAccess.getInstance(getApplicationContext());
         repository = QuestionRepository.getInstance();
-        Anhxa();
+        bindViews();
 
-        LayUser();
+        loadUser();
         Intent intent = getIntent();
-        idbo = intent.getIntExtra("Bo", 0);
+        studySetId = intent.getIntExtra("Bo", 0);
         txttime.setText(" ");
 
-        cauTracNghiems = new ArrayList<>();
+        multipleChoiceQuestions = new ArrayList<>();
         btnback.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -70,7 +73,7 @@ public class QuizActivity extends AppCompatActivity {
         loadQuestions();
     }
 
-    public void Anhxa() {
+    public void bindViews() {
         txtscore = findViewById(R.id.txtscoreTN);
         txtquestcount = findViewById(R.id.txtquestcountTN);
         txtquestion = findViewById(R.id.txtquestionTN);
@@ -87,17 +90,16 @@ public class QuizActivity extends AppCompatActivity {
     }
 
     private void loadQuestions() {
-        repository.loadTracNghiem(idbo, new QuestionRepository.DataCallback<List<CauTracNghiem>>() {
+        repository.loadMultipleChoice(studySetId, new QuestionRepository.DataCallback<List<CauTracNghiem>>() {
             @Override
             public void onSuccess(List<CauTracNghiem> data) {
-                cauTracNghiems.clear();
-                cauTracNghiems.addAll(data);
-                if (cauTracNghiems.isEmpty()) {
+                multipleChoiceQuestions.clear();
+                multipleChoiceQuestions.addAll(data);
+                if (multipleChoiceQuestions.isEmpty()) {
                     UiFeedback.showTransient(QuizActivity.this,
                             getString(R.string.question_set_empty), false);
                     finish();
-                    startActivity(new Intent(QuizActivity.this, TracNghiemActivity.class));
-                } else {
+                                    } else {
                     startQuiz();
                 }
             }
@@ -111,7 +113,7 @@ public class QuizActivity extends AppCompatActivity {
     }
 
     private void startQuiz() {
-        shownextquestion(questioncurrent, cauTracNghiems);
+        shownextquestion(questioncurrent, multipleChoiceQuestions);
 
         CountDownTimer countDownTimer = new CountDownTimer(3000, 300) {
             @Override
@@ -122,7 +124,7 @@ public class QuizActivity extends AppCompatActivity {
             @Override
             public void onFinish() {
                 btnconfirm.setEnabled(true);
-                shownextquestion(questioncurrent, cauTracNghiems);
+                shownextquestion(questioncurrent, multipleChoiceQuestions);
             }
         };
         btnconfirm.setOnClickListener(new View.OnClickListener() {
@@ -138,60 +140,62 @@ public class QuizActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 finish();
-                startActivity(new Intent(QuizActivity.this, TracNghiemActivity.class));
             }
         });
     }
 
-    public void LayUser() {
+    public void loadUser() {
         database = Database.initDatabase(QuizActivity.this, DATABASE_NAME);
         Cursor cursor = database.rawQuery("SELECT * FROM User WHERE ID_User = ?",
-                new String[]{String.valueOf(DB.iduser)});
+                new String[]{String.valueOf(DB.userId)});
         try {
             if (cursor.moveToFirst()) {
-                String Iduser = cursor.getString(cursor.getColumnIndexOrThrow("ID_User"));
+                String userId = cursor.getString(cursor.getColumnIndexOrThrow("ID_User"));
                 String lastName = cursor.getString(cursor.getColumnIndexOrThrow("LastName"));
                 String firstName = cursor.getString(cursor.getColumnIndexOrThrow("FirstName"));
                 int Point = cursor.getInt(cursor.getColumnIndexOrThrow("Point"));
                 String Email = cursor.getString(cursor.getColumnIndexOrThrow("Email"));
-                String SDT = cursor.getString(cursor.getColumnIndexOrThrow("SDT"));
+                String phone = cursor.getString(cursor.getColumnIndexOrThrow("SDT"));
                 int Role = cursor.getInt(cursor.getColumnIndexOrThrow("Role"));
-                user = new User(Iduser, lastName, firstName, Point, Email, SDT, Role);
+                user = new User(userId, lastName, firstName, Point, Email, phone, Role);
             }
         } finally {
             cursor.close();
         }
     }
 
-    public void shownextquestion(int pos, ArrayList<CauTracNghiem> cauTracNghiems) {
-        int total = cauTracNghiems.size();
+    public void shownextquestion(int pos, ArrayList<CauTracNghiem> multipleChoiceQuestions) {
+        int total = multipleChoiceQuestions.size();
         int current = Math.min(questioncurrent + 1, total);
         txtquestcount.setText(getString(R.string.quiz_progress, current, total));
         progressTN.setProgressCompat(total == 0 ? 0 : current * 100 / total, true);
         rdgchoices.clearCheck();
         resetOptions();
         setOptionsEnabled(true);
-        if (pos == cauTracNghiems.size()) {
-            DB.capnhatdiem(DB.iduser, user.getPoint(), score);
+        if (pos == multipleChoiceQuestions.size()) {
+            DB.updateScore(DB.userId, user.getPoint(), score);
             Intent intent = new Intent(QuizActivity.this, FinishQuizActivity.class);
             intent.putExtra("score", score);
             intent.putExtra("questiontrue", questiontrue);
             intent.putExtra("qcount", pos);
+            intent.putExtra(AnswerReviewUi.EXTRA_REVIEW_ITEMS, reviewItems);
             startActivity(intent);
             finish();
         } else {
-            answer = Integer.valueOf(cauTracNghiems.get(pos).getDapanTrue());
-            txtquestion.setText(cauTracNghiems.get(pos).getNoidung());
-            btnop1.setText(cauTracNghiems.get(pos).getDapanA());
-            btnop2.setText(cauTracNghiems.get(pos).getDapanB());
-            btnop3.setText(cauTracNghiems.get(pos).getDapanC());
-            btnop4.setText(cauTracNghiems.get(pos).getDapanD());
+            answer = Integer.valueOf(multipleChoiceQuestions.get(pos).getCorrectAnswer());
+            txtquestion.setText(multipleChoiceQuestions.get(pos).getContent());
+            btnop1.setText(multipleChoiceQuestions.get(pos).getAnswerA());
+            btnop2.setText(multipleChoiceQuestions.get(pos).getAnswerB());
+            btnop3.setText(multipleChoiceQuestions.get(pos).getAnswerC());
+            btnop4.setText(multipleChoiceQuestions.get(pos).getAnswerD());
         }
     }
 
     public void checkans() {
         btnconfirm.setEnabled(false);
         setOptionsEnabled(false);
+        String selected = getSelectedAnswerText();
+        String correctAnswer = getAnswerText(answer);
         boolean correct = (btnop1.isChecked() && answer == 1)
                 || (btnop2.isChecked() && answer == 2)
                 || (btnop3.isChecked() && answer == 3)
@@ -200,6 +204,8 @@ public class QuizActivity extends AppCompatActivity {
             questiontrue++;
             score += 5;
         }
+        reviewItems.add(new AnswerReviewItem(multipleChoiceQuestions.get(questioncurrent).getContent(),
+                selected, correctAnswer, correct));
         UiFeedback.showAnswer(this, correct);
         txtscore.setText(getString(R.string.quiz_score, score));
     }
@@ -228,5 +234,25 @@ public class QuizActivity extends AppCompatActivity {
         btnop2.setEnabled(enabled);
         btnop3.setEnabled(enabled);
         btnop4.setEnabled(enabled);
+    }
+
+    private String getSelectedAnswerText() {
+        if (btnop1.isChecked()) return btnop1.getText().toString();
+        if (btnop2.isChecked()) return btnop2.getText().toString();
+        if (btnop3.isChecked()) return btnop3.getText().toString();
+        if (btnop4.isChecked()) return btnop4.getText().toString();
+        return "";
+    }
+
+    private String getAnswerText(int answerIndex) {
+        if (questioncurrent < 0 || questioncurrent >= multipleChoiceQuestions.size()) return "";
+        CauTracNghiem q = multipleChoiceQuestions.get(questioncurrent);
+        switch (answerIndex) {
+            case 1: return q.getAnswerA();
+            case 2: return q.getAnswerB();
+            case 3: return q.getAnswerC();
+            case 4: return q.getAnswerD();
+            default: return "";
+        }
     }
 }

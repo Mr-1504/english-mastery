@@ -56,30 +56,30 @@ public class AdminLuyenNgheAdapter extends BaseAdapter {
             holder = (ViewHolder) convertView.getTag();
         }
 
-        CauLuyenNghe cauLuyenNghe = list.get(position);
-        holder.title.setText(context.getString(R.string.admin_listen_item, cauLuyenNghe.getIdbai()));
+        CauLuyenNghe listeningQuestion = list.get(position);
+        holder.title.setText(context.getString(R.string.admin_listen_item, listeningQuestion.getLessonId()));
         holder.edit.setOnClickListener(v -> {
             Intent intent = new Intent(context, EditLuyenNgheActivity.class);
-            intent.putExtra("ID_LN", cauLuyenNghe.getIdbai());
+            intent.putExtra("ID_LN", listeningQuestion.getLessonId());
             context.startActivity(intent);
         });
-        holder.delete.setOnClickListener(v -> confirmDelete(cauLuyenNghe));
+        holder.delete.setOnClickListener(v -> confirmDelete(listeningQuestion));
         return convertView;
     }
 
-    private void confirmDelete(CauLuyenNghe cauLuyenNghe) {
+    private void confirmDelete(CauLuyenNghe listeningQuestion) {
         new MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.admin_delete_title)
                 .setMessage(R.string.admin_delete_message)
                 .setNegativeButton(R.string.admin_cancel, null)
                 .setPositiveButton(R.string.admin_delete_confirm, (dialog, which) ->
-                        repository.deleteLuyenNghe(cauLuyenNghe.getIdbai(),
+                        repository.deleteListening(listeningQuestion.getLessonId(),
                                 new QuestionRepository.DataCallback<Void>() {
                                     @Override
                                     public void onSuccess(Void data) {
                                         UiFeedback.showTransient((Activity) context,
                                                 context.getString(R.string.admin_delete_success), true);
-                                        reload(cauLuyenNghe.getIdbo());
+                                        reload(listeningQuestion.getStudySetId());
                                     }
 
                                     @Override
@@ -91,8 +91,8 @@ public class AdminLuyenNgheAdapter extends BaseAdapter {
                 .show();
     }
 
-    private void reload(int idBo) {
-        repository.loadLuyenNghe(idBo, new QuestionRepository.DataCallback<List<CauLuyenNghe>>() {
+    private void reload(int studySetId) {
+        repository.loadListening(studySetId, new QuestionRepository.DataCallback<List<CauLuyenNghe>>() {
             @Override
             public void onSuccess(List<CauLuyenNghe> data) {
                 list.clear();

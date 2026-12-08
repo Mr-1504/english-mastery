@@ -14,6 +14,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.practicetoeicapp.MainActivity;
 import com.example.practicetoeicapp.R;
+import com.example.practicetoeicapp.ui.AnswerReviewUi;
 
 public class FinishHTVActivity extends AppCompatActivity {
 
@@ -37,7 +38,8 @@ public class FinishHTVActivity extends AppCompatActivity {
         questiontrue = intent.getIntExtra("questiontrue",0);
         qcount = intent.getIntExtra("qcount",0);
 
-        Anhxa();
+        bindViews();
+        AnswerReviewUi.bind(this);
 
 
         if(questiontrue==4){
@@ -63,7 +65,7 @@ public class FinishHTVActivity extends AppCompatActivity {
         });
 
     }
-    public void Anhxa(){
+    public void bindViews(){
         txtfinalScore=findViewById(R.id.tvPoints);
         txtcongrats=findViewById(R.id.txtcongrats);
         txtfinalqtrue=findViewById(R.id.txtquestiontrue);

@@ -28,6 +28,7 @@ import com.example.practicetoeicapp.taikhoan.User;
 import com.example.practicetoeicapp.theme.ThemePrefs;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 
 import java.util.Locale;
 
@@ -48,6 +49,7 @@ public class AdminActivity extends AppCompatActivity {
         setContentView(R.layout.activity_admin);
 
         databaseAccess = DatabaseAccess.getInstance(getApplicationContext());
+        resolveCurrentUser();
         tvAdminGreeting = findViewById(R.id.tvAdminGreeting);
         tvAdminAvatar = findViewById(R.id.tvAdminAvatar);
         tvAdminThemeValue = findViewById(R.id.tvAdminThemeValue);
@@ -57,11 +59,36 @@ public class AdminActivity extends AppCompatActivity {
         bindQuickActions();
         setupBackHandling();
 
-        if (!loadUser() || user.getRole() != 0) {
+        if (databaseAccess.userId == null || databaseAccess.userId.isEmpty()) {
+            redirectToLogin();
+            return;
+        }
+        if (!loadUser()) {
+            redirectToLogin();
+            return;
+        }
+        if (user.getRole() != 0) {
             showRoleDenied();
             return;
         }
         showGreeting();
+    }
+
+    private void resolveCurrentUser() {
+        if (databaseAccess.userId != null && !databaseAccess.userId.isEmpty()) {
+            return;
+        }
+        FirebaseUser firebaseUser = FirebaseAuth.getInstance().getCurrentUser();
+        if (firebaseUser != null) {
+            databaseAccess.userId = firebaseUser.getUid();
+        }
+    }
+
+    private void redirectToLogin() {
+        Intent intent = new Intent(this, LoginActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
     }
 
     @Override
@@ -161,7 +188,7 @@ public class AdminActivity extends AppCompatActivity {
         SQLiteDatabase database = Database.initDatabase(this, DATABASE_NAME);
         try (Cursor cursor = database.rawQuery(
                 "SELECT * FROM User WHERE ID_User = ?",
-                new String[]{String.valueOf(databaseAccess.iduser)})) {
+                new String[]{String.valueOf(databaseAccess.userId)})) {
             if (!cursor.moveToFirst()) {
                 return false;
             }

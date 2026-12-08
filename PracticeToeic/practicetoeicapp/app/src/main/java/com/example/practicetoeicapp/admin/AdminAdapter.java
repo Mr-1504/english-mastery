@@ -38,7 +38,7 @@ public class AdminAdapter extends BaseAdapter {
     }
 
     private class ViewHolder{
-        TextView txtTenBo;
+        TextView textName;
     }
 
     @Override
@@ -48,13 +48,13 @@ public class AdminAdapter extends BaseAdapter {
             holder = new ViewHolder();
             LayoutInflater inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
             convertView = inflater.inflate(layout,null);
-            holder.txtTenBo = (TextView) convertView.findViewById(R.id.tvTenBo);
+            holder.textName = (TextView) convertView.findViewById(R.id.tvTenBo);
             convertView.setTag(holder);
         }else {
             holder = (ViewHolder) convertView.getTag();
         }
         String itemList = list.get(position);
-        holder.txtTenBo.setText(itemList);
+        holder.textName.setText(itemList);
         return convertView;
     }
 }

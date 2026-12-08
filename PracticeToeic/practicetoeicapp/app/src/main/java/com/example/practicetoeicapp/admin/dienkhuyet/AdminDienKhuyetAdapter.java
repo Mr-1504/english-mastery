@@ -56,30 +56,30 @@ public class AdminDienKhuyetAdapter extends BaseAdapter {
             holder = (ViewHolder) convertView.getTag();
         }
 
-        CauDienKhuyet cauDienKhuyet = list.get(position);
-        holder.title.setText(cauDienKhuyet.getNoidung());
+        CauDienKhuyet fillBlankQuestion = list.get(position);
+        holder.title.setText(fillBlankQuestion.getContent());
         holder.edit.setOnClickListener(v -> {
             Intent intent = new Intent(context, EditDienKhuyetActivity.class);
-            intent.putExtra("ID_DK", cauDienKhuyet.getIdcau());
+            intent.putExtra("ID_DK", fillBlankQuestion.getQuestionId());
             context.startActivity(intent);
         });
-        holder.delete.setOnClickListener(v -> confirmDelete(cauDienKhuyet));
+        holder.delete.setOnClickListener(v -> confirmDelete(fillBlankQuestion));
         return convertView;
     }
 
-    private void confirmDelete(CauDienKhuyet cauDienKhuyet) {
+    private void confirmDelete(CauDienKhuyet fillBlankQuestion) {
         new MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.admin_delete_title)
                 .setMessage(R.string.admin_delete_message)
                 .setNegativeButton(R.string.admin_cancel, null)
                 .setPositiveButton(R.string.admin_delete_confirm, (dialog, which) ->
-                        repository.deleteDienKhuyet(cauDienKhuyet.getIdcau(),
+                        repository.deleteFillBlank(fillBlankQuestion.getQuestionId(),
                                 new QuestionRepository.DataCallback<Void>() {
                                     @Override
                                     public void onSuccess(Void data) {
                                         UiFeedback.showTransient((Activity) context,
                                                 context.getString(R.string.admin_delete_success), true);
-                                        reload(cauDienKhuyet.getIdbo());
+                                        reload(fillBlankQuestion.getStudySetId());
                                     }
 
                                     @Override
@@ -91,8 +91,8 @@ public class AdminDienKhuyetAdapter extends BaseAdapter {
                 .show();
     }
 
-    private void reload(int idBo) {
-        repository.loadDienKhuyet(idBo, new QuestionRepository.DataCallback<List<CauDienKhuyet>>() {
+    private void reload(int studySetId) {
+        repository.loadFillBlanks(studySetId, new QuestionRepository.DataCallback<List<CauDienKhuyet>>() {
             @Override
             public void onSuccess(List<CauDienKhuyet> data) {
                 list.clear();

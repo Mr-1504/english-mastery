@@ -11,10 +11,10 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.example.practicetoeicapp.MainActivity;
 import com.example.practicetoeicapp.R;
 import com.example.practicetoeicapp.bohoctap.BoHocTap;
 import com.example.practicetoeicapp.bohoctap.BoHocTapAdapter;
+import com.example.practicetoeicapp.data.FirestoreContract;
 import com.example.practicetoeicapp.data.QuestionRepository;
 
 import java.util.ArrayList;
@@ -25,8 +25,8 @@ public class LuyenNgheActivity extends AppCompatActivity {
     ImageView imgback;
     ProgressBar progressBar;
     TextView emptyState;
-    ArrayList<BoHocTap> boCauHoiArrayList;
-    BoHocTapAdapter boCauHoiAdapter;
+    ArrayList<BoHocTap> studySetArrayList;
+    BoHocTapAdapter studySetAdapter;
     QuestionRepository repository;
 
     @Override
@@ -37,18 +37,18 @@ public class LuyenNgheActivity extends AppCompatActivity {
         imgback = findViewById(R.id.imgVBackLN);
         progressBar = findViewById(R.id.progressBar);
         emptyState = findViewById(R.id.emptyState);
-        boCauHoiArrayList = new ArrayList<>();
-        boCauHoiAdapter = new BoHocTapAdapter(LuyenNgheActivity.this,
-                R.layout.row_boluyennghe, boCauHoiArrayList);
-        listView.setAdapter(boCauHoiAdapter);
+        studySetArrayList = new ArrayList<>();
+        studySetAdapter = new BoHocTapAdapter(LuyenNgheActivity.this,
+                R.layout.row_boluyennghe, studySetArrayList);
+        listView.setAdapter(studySetAdapter);
         repository = QuestionRepository.getInstance();
-        loadBoHocTap();
+        loadStudySets();
 
         listView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
                 Intent quiz = new Intent(LuyenNgheActivity.this, ListeningActivity.class);
-                quiz.putExtra("Bo", boCauHoiArrayList.get(position).getIdBo());
+                quiz.putExtra("Bo", studySetArrayList.get(position).getStudySetId());
                 startActivity(quiz);
             }
         });
@@ -56,21 +56,18 @@ public class LuyenNgheActivity extends AppCompatActivity {
         imgback.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent intent = new Intent(LuyenNgheActivity.this, MainActivity.class);
-                intent.putExtras(getIntent());
-                startActivity(intent);
-                finish();
+                getOnBackPressedDispatcher().onBackPressed();
             }
         });
     }
 
-    private void loadBoHocTap() {
-        repository.loadBoHocTap(new QuestionRepository.DataCallback<List<BoHocTap>>() {
+    private void loadStudySets() {
+        repository.loadStudySetsWithContent(FirestoreContract.COL_LUYEN_NGHE, new QuestionRepository.DataCallback<List<BoHocTap>>() {
             @Override
             public void onSuccess(List<BoHocTap> data) {
-                boCauHoiArrayList.clear();
-                boCauHoiArrayList.addAll(data);
-                boCauHoiAdapter.notifyDataSetChanged();
+                studySetArrayList.clear();
+                studySetArrayList.addAll(data);
+                studySetAdapter.notifyDataSetChanged();
                 progressBar.setVisibility(View.GONE);
                 emptyState.setVisibility(data.isEmpty() ? View.VISIBLE : View.GONE);
             }

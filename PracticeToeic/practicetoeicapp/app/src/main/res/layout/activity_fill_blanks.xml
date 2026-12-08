@@ -144,18 +144,33 @@
                     android:textSize="18sp" />
             </com.google.android.material.card.MaterialCardView>
 
-            <TextView
-                android:id="@+id/textviewGoiy"
+            <LinearLayout
+                android:id="@+id/hintContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/section_gap"
                 android:background="@drawable/bg_tip"
-                android:fontFamily="sans-serif"
-                android:lineSpacingMultiplier="1.2"
+                android:orientation="vertical"
                 android:padding="12dp"
-                android:text="Gợi ý"
-                android:textColor="@color/app_on_tertiary_container"
-                android:textSize="14sp" />
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/form_hint"
+                    android:textColor="@color/app_on_tertiary_container"
+                    android:textSize="13sp" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipGroupHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    app:chipSpacingHorizontal="8dp"
+                    app:chipSpacingVertical="8dp"
+                    app:singleLine="false" />
+            </LinearLayout>
 
             <EditText
                 android:id="@+id/AnswerDK"

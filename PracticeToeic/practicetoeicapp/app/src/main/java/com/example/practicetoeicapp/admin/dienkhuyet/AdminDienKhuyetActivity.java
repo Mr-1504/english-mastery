@@ -14,31 +14,31 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class AdminDienKhuyetActivity extends AppCompatActivity {
-    ArrayList<CauDienKhuyet> listDienKhuyet;
+    ArrayList<CauDienKhuyet> fillBlankList;
     AdminDienKhuyetAdapter adapter;
     AdminListController listController;
     QuestionRepository repository;
-    int idbo;
+    int studySetId;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_admin_dienkhuyet);
-        idbo = getIntent().getIntExtra("idBoDienKhuyet", 0);
+        studySetId = getIntent().getIntExtra("idBoDienKhuyet", 0);
         listController = new AdminListController(this,
                 R.string.admin_dienkhuyet_content,
                 R.string.admin_list_subtitle,
                 true,
                 R.string.admin_list_empty_add);
         repository = QuestionRepository.getInstance();
-        listDienKhuyet = new ArrayList<>();
-        adapter = new AdminDienKhuyetAdapter(AdminDienKhuyetActivity.this, listDienKhuyet);
+        fillBlankList = new ArrayList<>();
+        adapter = new AdminDienKhuyetAdapter(AdminDienKhuyetActivity.this, fillBlankList);
         listController.listView.setAdapter(adapter);
 
         listController.bindBack(v -> finish());
         listController.bindAdd(v -> {
             Intent intent = new Intent(AdminDienKhuyetActivity.this, AddDienKhuyetActivity.class);
-            intent.putExtra("idBoDienKhuyet", idbo);
+            intent.putExtra("idBoDienKhuyet", studySetId);
             startActivity(intent);
         });
     }
@@ -46,16 +46,16 @@ public class AdminDienKhuyetActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        loadDienKhuyet();
+        loadFillBlanks();
     }
 
-    private void loadDienKhuyet() {
+    private void loadFillBlanks() {
         listController.showLoading();
-        repository.loadDienKhuyet(idbo, new QuestionRepository.DataCallback<List<CauDienKhuyet>>() {
+        repository.loadFillBlanks(studySetId, new QuestionRepository.DataCallback<List<CauDienKhuyet>>() {
             @Override
             public void onSuccess(List<CauDienKhuyet> data) {
-                listDienKhuyet.clear();
-                listDienKhuyet.addAll(data);
+                fillBlankList.clear();
+                fillBlankList.addAll(data);
                 adapter.notifyDataSetChanged();
                 listController.showContent(data.isEmpty());
             }

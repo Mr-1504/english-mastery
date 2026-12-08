@@ -2,6 +2,35 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.3.0](https://github.com/Mr-1504/english-mastery/compare/v1.2.0...v1.3.0) (2026-12-08)
+
+
+### Features
+
+* hiển thị gợi ý điền khuyết dạng chip ([9f0cc03](https://github.com/Mr-1504/english-mastery/commit/9f0cc032fab64d940659b4e5fcfd6f2d1e03bcff))
+* hiển thị thứ hạng ở tab hồ sơ ([6394011](https://github.com/Mr-1504/english-mastery/commit/63940119f7efd2fc68975f06b94b97718fd1ea70))
+* phát âm khi chạm thẻ từ vựng ([c326239](https://github.com/Mr-1504/english-mastery/commit/c3262399cd420068071bd0ae72304bc8af6ba847))
+* thêm form gửi góp ý trong ứng dụng ([15d2848](https://github.com/Mr-1504/english-mastery/commit/15d284853616ca9fea5f8ca2e83aecbbf505e8a5))
+* thông báo khi tự động đăng nhập không có mạng ([7d9dc13](https://github.com/Mr-1504/english-mastery/commit/7d9dc130c8270cf0227444e2e3f276045b69ce21))
+* tự động đăng nhập và chuẩn hóa định danh Java sang tiếng Anh ([5b62114](https://github.com/Mr-1504/english-mastery/commit/5b6211465f82684fa1e684e023b1247502bf7805))
+* xem lại chi tiết bài làm ở màn hoàn thành ([a400d28](https://github.com/Mr-1504/english-mastery/commit/a400d28db34a76f62f1717d7573fff6ce7db6208))
+
+
+### Bug Fixes
+
+* ẩn bộ đề chưa có dữ liệu ở 5 kỹ năng luyện tập ([ab9ca3f](https://github.com/Mr-1504/english-mastery/commit/ab9ca3f94ecade19f767957db6b7d7008aa1d9f8))
+* bảng xếp hạng chỉ hiện học viên, che email và hiển thị avatar ([3703eec](https://github.com/Mr-1504/english-mastery/commit/3703eeca62c8dc0d693e3712f1cd66edbfe747ff))
+* hiển thị đáp án và yêu cầu ghép lại khi ôn tập từ vựng sai ([0a10be6](https://github.com/Mr-1504/english-mastery/commit/0a10be6d40ac8ce456a8938724e4988d9279c2e8))
+* hiển thị đầy đủ danh sách xem lại bài làm ([a68ce39](https://github.com/Mr-1504/english-mastery/commit/a68ce399a1f48370eef5102948a5bd7c78f54124))
+* nút back ở màn chọn chủ đề trở về tab trước đó ([0437fcd](https://github.com/Mr-1504/english-mastery/commit/0437fcd9f2ff6703f7cea57efc1f2f4cc02b3e4e))
+* nút back trên toolbar trở về đúng tab Hồ sơ ([fbf289a](https://github.com/Mr-1504/english-mastery/commit/fbf289a9bb10554ad3232807fc5359f706426150))
+* sửa lỗi phát audio lặp và preload âm thanh luyện nghe ([8499fab](https://github.com/Mr-1504/english-mastery/commit/8499fab67c837a0dfb964e7d785cdb5fb6dfb929))
+
+
+### Chores
+
+* merge release into main ([0e1c0ee](https://github.com/Mr-1504/english-mastery/commit/0e1c0ee524af000073e5252e4ae9f6232be8a980))
+
 ## [1.2.0](https://github.com/Mr-1504/english-mastery/compare/v1.1.1...v1.2.0) (2026-12-05)
 
 

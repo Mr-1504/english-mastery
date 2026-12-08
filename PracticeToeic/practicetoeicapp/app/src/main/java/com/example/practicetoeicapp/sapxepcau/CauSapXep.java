@@ -3,46 +3,46 @@ package com.example.practicetoeicapp.sapxepcau;
 import java.io.Serializable;
 
 public class CauSapXep implements Serializable {
-    private int idcau;
-    private int idbo;
-    private String Dapan;
+    private int questionId;
+    private int studySetId;
+    private String answer;
     private  String part1;
     private  String part2;
     private  String part3;
     private  String part4;
 
-    public CauSapXep(int idcau, int idbo, String dapan, String part1, String part2, String part3, String part4) {
-        this.idcau = idcau;
-        this.idbo = idbo;
-        Dapan = dapan;
+    public CauSapXep(int questionId, int studySetId, String answer, String part1, String part2, String part3, String part4) {
+        this.questionId = questionId;
+        this.studySetId = studySetId;
+        answer = answer;
         this.part1 = part1;
         this.part2 = part2;
         this.part3 = part3;
         this.part4 = part4;
     }
 
-    public int getIdcau() {
-        return idcau;
+    public int getQuestionId() {
+        return questionId;
     }
 
-    public void setIdcau(int idcau) {
-        this.idcau = idcau;
+    public void setQuestionId(int questionId) {
+        this.questionId = questionId;
     }
 
-    public int getIdbo() {
-        return idbo;
+    public int getStudySetId() {
+        return studySetId;
     }
 
-    public void setIdbo(int idbo) {
-        this.idbo = idbo;
+    public void setStudySetId(int studySetId) {
+        this.studySetId = studySetId;
     }
 
-    public String getDapan() {
-        return Dapan;
+    public String getAnswer() {
+        return answer;
     }
 
-    public void setDapan(String dapan) {
-        Dapan = dapan;
+    public void setAnswer(String answer) {
+        answer = answer;
     }
 
     public String getPart1() {

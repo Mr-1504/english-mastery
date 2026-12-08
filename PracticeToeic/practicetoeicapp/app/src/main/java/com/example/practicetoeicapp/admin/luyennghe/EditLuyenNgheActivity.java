@@ -32,14 +32,14 @@ public class EditLuyenNgheActivity extends AppCompatActivity {
     ImageButton btnPlayAudio;
     Button btnChonHinh, btnChonAudio;
     TextView tvAudioStatus;
-    Spinner spnDapAnTrue;
+    Spinner spinnerCorrectAnswer;
     final int REQUEST_CHOOSE_PHOTO = 321;
     final int REQUEST_CHOOSE_AUDIO = 322;
     QuestionRepository repository;
     SupabaseStorageRepository storageRepository;
     AudioPreviewPlayer audioPreviewPlayer;
     AlertDialog loadingDialog;
-    CauLuyenNghe luyenNghe;
+    CauLuyenNghe listening;
     Uri imageUri;
     Uri audioUri;
     String existingImageUrl = "";
@@ -57,7 +57,7 @@ public class EditLuyenNgheActivity extends AppCompatActivity {
         btnChonAudio = findViewById(R.id.btnChonAudioEditLN);
         btnPlayAudio = findViewById(R.id.btnPlayAudioEditLN);
         tvAudioStatus = findViewById(R.id.tvAudioStatusEditLN);
-        spnDapAnTrue = findViewById(R.id.spnDapAnTrueEditLN);
+        spinnerCorrectAnswer = findViewById(R.id.spnDapAnTrueEditLN);
         repository = QuestionRepository.getInstance();
         storageRepository = SupabaseStorageRepository.getInstance();
         audioPreviewPlayer = new AudioPreviewPlayer(this);
@@ -84,14 +84,14 @@ public class EditLuyenNgheActivity extends AppCompatActivity {
                         getString(R.string.form_audio_error), false);
             }
         });
-        ArrayList<String> listDapAn = new ArrayList<>();
-        listDapAn.add("A");
-        listDapAn.add("B");
-        listDapAn.add("C");
-        listDapAn.add("D");
-        ArrayAdapter<String> dapAnAdapter = new ArrayAdapter<>(EditLuyenNgheActivity.this,
-                R.layout.support_simple_spinner_dropdown_item, listDapAn);
-        spnDapAnTrue.setAdapter(dapAnAdapter);
+        ArrayList<String> answerList = new ArrayList<>();
+        answerList.add("A");
+        answerList.add("B");
+        answerList.add("C");
+        answerList.add("D");
+        ArrayAdapter<String> answerAdapter = new ArrayAdapter<>(EditLuyenNgheActivity.this,
+                R.layout.support_simple_spinner_dropdown_item, answerList);
+        spinnerCorrectAnswer.setAdapter(answerAdapter);
         btnChonHinh.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -115,15 +115,15 @@ public class EditLuyenNgheActivity extends AppCompatActivity {
             }
         });
         int idLN = getIntent().getIntExtra("ID_LN", -1);
-        loadLuyenNghe(idLN);
+        loadListening(idLN);
     }
 
-    private void loadLuyenNghe(int idLN) {
-        repository.loadLuyenNgheById(idLN, new QuestionRepository.DataCallback<CauLuyenNghe>() {
+    private void loadListening(int idLN) {
+        repository.loadListeningById(idLN, new QuestionRepository.DataCallback<CauLuyenNghe>() {
             @Override
             public void onSuccess(CauLuyenNghe data) {
-                luyenNghe = data;
-                existingImageUrl = data.getHinhAnhUrl() == null ? "" : data.getHinhAnhUrl();
+                listening = data;
+                existingImageUrl = data.getImageUrl() == null ? "" : data.getImageUrl();
                 existingAudioUrl = data.getAudio() == null ? "" : data.getAudio();
                 tvAudioStatus.setText(existingAudioUrl.isEmpty()
                         ? R.string.form_audio_none
@@ -131,10 +131,10 @@ public class EditLuyenNgheActivity extends AppCompatActivity {
                 Glide.with(EditLuyenNgheActivity.this).load(existingImageUrl).into(imgHinh);
                 int position = 0;
                 try {
-                    position = Integer.parseInt(data.getDapanTrue()) - 1;
+                    position = Integer.parseInt(data.getCorrectAnswer()) - 1;
                 } catch (NumberFormatException ignored) {
                 }
-                spnDapAnTrue.setSelection(Math.max(0, Math.min(3, position)));
+                spinnerCorrectAnswer.setSelection(Math.max(0, Math.min(3, position)));
                 imgBack.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
@@ -159,7 +159,7 @@ public class EditLuyenNgheActivity extends AppCompatActivity {
     }
 
     private void save() {
-        if (saving || luyenNghe == null) {
+        if (saving || listening == null) {
             return;
         }
         if (imageUri == null && existingImageUrl.isEmpty()) {
@@ -173,7 +173,7 @@ public class EditLuyenNgheActivity extends AppCompatActivity {
             return;
         }
         saving = true;
-        String dapanTrue = String.valueOf(spnDapAnTrue.getSelectedItemPosition() + 1);
+        String correctAnswer = String.valueOf(spinnerCorrectAnswer.getSelectedItemPosition() + 1);
         if (imageUri != null) {
             loadingDialog = UiFeedback.showLoading(this, R.string.feedback_uploading_image);
             storageRepository.uploadImage(this, imageUri, MediaTypeUtil.PREFIX_LISTENING_IMAGES,
@@ -187,7 +187,7 @@ public class EditLuyenNgheActivity extends AppCompatActivity {
                                 UiFeedback.setLoadingMessage(loadingDialog,
                                         R.string.feedback_saving);
                             }
-                            afterImage(imageUrl, dapanTrue);
+                            afterImage(imageUrl, correctAnswer);
                         }
 
                         @Override
@@ -204,18 +204,18 @@ public class EditLuyenNgheActivity extends AppCompatActivity {
             } else {
                 loadingDialog = UiFeedback.showLoading(this, R.string.feedback_saving);
             }
-            afterImage(existingImageUrl, dapanTrue);
+            afterImage(existingImageUrl, correctAnswer);
         }
     }
 
-    private void afterImage(String imageUrl, String dapanTrue) {
+    private void afterImage(String imageUrl, String correctAnswer) {
         if (audioUri != null) {
             storageRepository.uploadAudio(this, audioUri, MediaTypeUtil.PREFIX_LISTENING_AUDIO,
                     new SupabaseStorageRepository.UploadCallback() {
                         @Override
                         public void onSuccess(String audioUrl) {
                             UiFeedback.setLoadingMessage(loadingDialog, R.string.feedback_saving);
-                            updateLuyenNghe(imageUrl, dapanTrue, audioUrl);
+                            updateListening(imageUrl, correctAnswer, audioUrl);
                         }
 
                         @Override
@@ -227,13 +227,13 @@ public class EditLuyenNgheActivity extends AppCompatActivity {
                         }
                     });
         } else {
-            updateLuyenNghe(imageUrl, dapanTrue, existingAudioUrl);
+            updateListening(imageUrl, correctAnswer, existingAudioUrl);
         }
     }
 
-    private void updateLuyenNghe(String imageUrl, String dapanTrue, String audioUrl) {
-        repository.updateLuyenNghe(luyenNghe.getIdbai(), luyenNghe.getIdbo(),
-                "A", "B", "C", "D", dapanTrue, imageUrl, audioUrl,
+    private void updateListening(String imageUrl, String correctAnswer, String audioUrl) {
+        repository.updateListening(listening.getLessonId(), listening.getStudySetId(),
+                "A", "B", "C", "D", correctAnswer, imageUrl, audioUrl,
                 new QuestionRepository.DataCallback<Void>() {
                     @Override
                     public void onSuccess(Void data) {

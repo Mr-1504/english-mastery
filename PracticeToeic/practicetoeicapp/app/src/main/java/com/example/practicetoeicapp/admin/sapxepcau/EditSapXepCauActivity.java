@@ -14,7 +14,7 @@ import com.example.practicetoeicapp.ui.UiFeedback;
 
 public class EditSapXepCauActivity extends AppCompatActivity {
     View imgBack, imgEdit;
-    EditText edtNoiDung, edtPart1, edtPart2, edtPart3, edtPart4;
+    EditText edtContent, edtPart1, edtPart2, edtPart3, edtPart4;
     QuestionRepository repository;
     int idSXC;
 
@@ -24,25 +24,25 @@ public class EditSapXepCauActivity extends AppCompatActivity {
         setContentView(R.layout.activity_edit_sapxepcau);
         imgBack = findViewById(R.id.imgBackEditSXC);
         imgEdit = findViewById(R.id.imgEditSXC);
-        edtNoiDung = findViewById(R.id.edtCauHoiEditSXC);
+        edtContent = findViewById(R.id.edtCauHoiEditSXC);
         edtPart1 = findViewById(R.id.edtPart1EditSXC);
         edtPart2 = findViewById(R.id.edtPart2EditSXC);
         edtPart3 = findViewById(R.id.edtPart3EditSXC);
         edtPart4 = findViewById(R.id.edtPart4EditSXC);
         repository = QuestionRepository.getInstance();
         idSXC = getIntent().getIntExtra("ID_SXC", -1);
-        loadSapXepCau();
+        loadSentenceArrangement();
     }
 
-    private void loadSapXepCau() {
-        repository.loadSapXepCauById(idSXC, new QuestionRepository.DataCallback<CauSapXep>() {
+    private void loadSentenceArrangement() {
+        repository.loadSentenceArrangementById(idSXC, new QuestionRepository.DataCallback<CauSapXep>() {
             @Override
-            public void onSuccess(CauSapXep sapxepCau) {
-                edtNoiDung.setText(sapxepCau.getDapan());
-                edtPart1.setText(sapxepCau.getPart1());
-                edtPart2.setText(sapxepCau.getPart2());
-                edtPart3.setText(sapxepCau.getPart3());
-                edtPart4.setText(sapxepCau.getPart4());
+            public void onSuccess(CauSapXep sentenceArrangement) {
+                edtContent.setText(sentenceArrangement.getAnswer());
+                edtPart1.setText(sentenceArrangement.getPart1());
+                edtPart2.setText(sentenceArrangement.getPart2());
+                edtPart3.setText(sentenceArrangement.getPart3());
+                edtPart4.setText(sentenceArrangement.getPart4());
                 imgBack.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
@@ -52,26 +52,26 @@ public class EditSapXepCauActivity extends AppCompatActivity {
                 imgEdit.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
-                        String dapan = edtNoiDung.getText().toString().trim();
+                        String answer = edtContent.getText().toString().trim();
                         String part1 = edtPart1.getText().toString().trim();
                         String part2 = edtPart2.getText().toString().trim();
                         String part3 = edtPart3.getText().toString().trim();
                         String part4 = edtPart4.getText().toString().trim();
-                        if (dapan.isEmpty() || part1.isEmpty() || part2.isEmpty()
+                        if (answer.isEmpty() || part1.isEmpty() || part2.isEmpty()
                                 || part3.isEmpty() || part4.isEmpty()) {
                             UiFeedback.showTransient(EditSapXepCauActivity.this,
                                     getString(R.string.feedback_required_fields), false);
                             return;
                         }
-                        if (!checkPartInResult(dapan, part1, part2, part3, part4)) {
+                        if (!checkPartInResult(answer, part1, part2, part3, part4)) {
                             UiFeedback.showTransient(EditSapXepCauActivity.this,
                                     getString(R.string.feedback_invalid_parts), false);
                             return;
                         }
                         final AlertDialog loading = UiFeedback.showLoading(EditSapXepCauActivity.this,
                                 R.string.feedback_saving);
-                        repository.updateSapXepCau(sapxepCau.getIdcau(), sapxepCau.getIdbo(),
-                                dapan, part1, part2, part3, part4,
+                        repository.updateSentenceArrangement(sentenceArrangement.getQuestionId(), sentenceArrangement.getStudySetId(),
+                                answer, part1, part2, part3, part4,
                                 new QuestionRepository.DataCallback<Void>() {
                                     @Override
                                     public void onSuccess(Void data) {
@@ -101,9 +101,9 @@ public class EditSapXepCauActivity extends AppCompatActivity {
         });
     }
 
-    private boolean checkPartInResult(String dapan, String part1, String part2,
+    private boolean checkPartInResult(String answer, String part1, String part2,
                                       String part3, String part4) {
         String part = String.join(" ", part1, part2, part3, part4);
-        return dapan.equals(part);
+        return answer.equals(part);
     }
 }

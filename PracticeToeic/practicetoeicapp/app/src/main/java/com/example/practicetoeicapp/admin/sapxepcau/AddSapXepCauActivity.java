@@ -13,9 +13,9 @@ import com.example.practicetoeicapp.ui.UiFeedback;
 
 public class AddSapXepCauActivity extends AppCompatActivity {
     View imgBack, imgAdd;
-    EditText edtNoiDung, edtPart1, edtPart2, edtPart3, edtPart4;
+    EditText edtContent, edtPart1, edtPart2, edtPart3, edtPart4;
     QuestionRepository repository;
-    int idBSXC = 0;
+    int studySetId = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -23,13 +23,13 @@ public class AddSapXepCauActivity extends AppCompatActivity {
         setContentView(R.layout.activity_add_sapxepcau);
         imgBack = findViewById(R.id.imgBackAddSXC);
         imgAdd = findViewById(R.id.imgAddSXC);
-        edtNoiDung = findViewById(R.id.edtCauHoiAddSXC);
+        edtContent = findViewById(R.id.edtCauHoiAddSXC);
         edtPart1 = findViewById(R.id.edtPart1AddSXC);
         edtPart2 = findViewById(R.id.edtPart2AddSXC);
         edtPart3 = findViewById(R.id.edtPart3AddSXC);
         edtPart4 = findViewById(R.id.edtPart4AddSXC);
         repository = QuestionRepository.getInstance();
-        idBSXC = getIntent().getIntExtra("idBoSapXepCau", -1);
+        studySetId = getIntent().getIntExtra("idBoSapXepCau", -1);
         imgBack.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -39,25 +39,25 @@ public class AddSapXepCauActivity extends AppCompatActivity {
         imgAdd.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                String dapan = edtNoiDung.getText().toString().trim();
+                String answer = edtContent.getText().toString().trim();
                 String part1 = edtPart1.getText().toString().trim();
                 String part2 = edtPart2.getText().toString().trim();
                 String part3 = edtPart3.getText().toString().trim();
                 String part4 = edtPart4.getText().toString().trim();
-                if (dapan.isEmpty() || part1.isEmpty() || part2.isEmpty()
+                if (answer.isEmpty() || part1.isEmpty() || part2.isEmpty()
                         || part3.isEmpty() || part4.isEmpty()) {
                     UiFeedback.showTransient(AddSapXepCauActivity.this,
                             getString(R.string.feedback_required_fields), false);
                     return;
                 }
-                if (!checkPartInResult(dapan, part1, part2, part3, part4)) {
+                if (!checkPartInResult(answer, part1, part2, part3, part4)) {
                     UiFeedback.showTransient(AddSapXepCauActivity.this,
                             getString(R.string.feedback_invalid_parts), false);
                     return;
                 }
                 final AlertDialog loading = UiFeedback.showLoading(AddSapXepCauActivity.this,
                         R.string.feedback_saving);
-                repository.createSapXepCau(idBSXC, dapan, part1, part2, part3, part4,
+                repository.createSentenceArrangement(studySetId, answer, part1, part2, part3, part4,
                         new QuestionRepository.DataCallback<Integer>() {
                             @Override
                             public void onSuccess(Integer data) {
@@ -78,9 +78,9 @@ public class AddSapXepCauActivity extends AppCompatActivity {
         });
     }
 
-    private boolean checkPartInResult(String dapan, String part1, String part2,
+    private boolean checkPartInResult(String answer, String part1, String part2,
                                       String part3, String part4) {
         String part = String.join(" ", part1, part2, part3, part4);
-        return dapan.equals(part);
+        return answer.equals(part);
     }
 }

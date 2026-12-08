@@ -56,30 +56,30 @@ public class AdminTracNghiemAdapter extends BaseAdapter {
             holder = (ViewHolder) convertView.getTag();
         }
 
-        CauTracNghiem cauTracNghiem = list.get(position);
-        holder.title.setText(cauTracNghiem.getNoidung());
+        CauTracNghiem multipleChoiceQuestion = list.get(position);
+        holder.title.setText(multipleChoiceQuestion.getContent());
         holder.edit.setOnClickListener(v -> {
             Intent intent = new Intent(context, EditTracNghiemActivity.class);
-            intent.putExtra("ID_TN", cauTracNghiem.getIdcau());
+            intent.putExtra("ID_TN", multipleChoiceQuestion.getQuestionId());
             context.startActivity(intent);
         });
-        holder.delete.setOnClickListener(v -> confirmDelete(cauTracNghiem));
+        holder.delete.setOnClickListener(v -> confirmDelete(multipleChoiceQuestion));
         return convertView;
     }
 
-    private void confirmDelete(CauTracNghiem cauTracNghiem) {
+    private void confirmDelete(CauTracNghiem multipleChoiceQuestion) {
         new MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.admin_delete_title)
                 .setMessage(R.string.admin_delete_message)
                 .setNegativeButton(R.string.admin_cancel, null)
                 .setPositiveButton(R.string.admin_delete_confirm, (dialog, which) ->
-                        repository.deleteTracNghiem(cauTracNghiem.getIdcau(),
+                        repository.deleteMultipleChoice(multipleChoiceQuestion.getQuestionId(),
                                 new QuestionRepository.DataCallback<Void>() {
                                     @Override
                                     public void onSuccess(Void data) {
                                         UiFeedback.showTransient((Activity) context,
                                                 context.getString(R.string.admin_delete_success), true);
-                                        reload(cauTracNghiem.getIdbo());
+                                        reload(multipleChoiceQuestion.getStudySetId());
                                     }
 
                                     @Override
@@ -91,8 +91,8 @@ public class AdminTracNghiemAdapter extends BaseAdapter {
                 .show();
     }
 
-    private void reload(int idBo) {
-        repository.loadTracNghiem(idBo, new QuestionRepository.DataCallback<List<CauTracNghiem>>() {
+    private void reload(int studySetId) {
+        repository.loadMultipleChoice(studySetId, new QuestionRepository.DataCallback<List<CauTracNghiem>>() {
             @Override
             public void onSuccess(List<CauTracNghiem> data) {
                 list.clear();

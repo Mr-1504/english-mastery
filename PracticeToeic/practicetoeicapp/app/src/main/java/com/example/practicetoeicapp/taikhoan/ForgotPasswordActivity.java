@@ -23,7 +23,7 @@ public class ForgotPasswordActivity extends AppCompatActivity {
 
     private EditText EmailF;
     private Button btnResetP;
-    private TextView tvDangNhap;
+    private TextView tvLogin;
 
     FirebaseAuth mAuth;
     private AlertDialog loadingDialog;
@@ -35,7 +35,7 @@ public class ForgotPasswordActivity extends AppCompatActivity {
 
         EmailF = (EditText) findViewById(R.id.etEmailForgot);
         btnResetP = (Button) findViewById(R.id.btnResetPass);
-        tvDangNhap = findViewById(R.id.textView_login);
+        tvLogin = findViewById(R.id.textView_login);
 
         mAuth = FirebaseAuth.getInstance();
 
@@ -46,7 +46,7 @@ public class ForgotPasswordActivity extends AppCompatActivity {
             }
         });
 
-        tvDangNhap.setOnClickListener(new View.OnClickListener() {
+        tvLogin.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 startActivity(new Intent(ForgotPasswordActivity.this, LoginActivity.class));
