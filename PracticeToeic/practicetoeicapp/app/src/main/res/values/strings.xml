@@ -98,6 +98,7 @@
     <string name="quiz_score">Điểm: %1$d</string>
     <string name="quiz_progress">Câu %1$d/%2$d</string>
     <string name="vocab_progress">Từ %1$d/%2$d</string>
+    <string name="vocab_correct_answer">Đáp án đúng: %1$s</string>
     <string name="quiz_quit">Thoát</string>
     <string name="quiz_confirm">Kiểm tra</string>
     <string name="quiz_next">Tiếp tục</string>

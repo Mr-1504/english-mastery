@@ -54,7 +54,7 @@ public class WordMattersActivity extends AppCompatActivity {
     private String textAnswer = "ENGLISH";
     private int maxPresCounter = 0;
     private TextView textScreen, textQuestion, textTitle;
-    private TextView tvWordCount, tvScore;
+    private TextView tvWordCount, tvScore, tvAnswerFeedback;
     private ImageButton buttonListen;
     private ImageView imgview;
     private Button btnquit, btnback;
@@ -65,6 +65,8 @@ public class WordMattersActivity extends AppCompatActivity {
     private int score = 0;
     private int counter;
     private int wordIndex = 1;
+    private int correctCount = 0;
+    private boolean currentWordWrong = false;
     private QuestionRepository repository;
     User user;
     Animation smalltobig;
@@ -191,6 +193,7 @@ public class WordMattersActivity extends AppCompatActivity {
         textTitle = findViewById(R.id.textTitle);
         tvWordCount = findViewById(R.id.tvWord);
         tvScore = findViewById(R.id.tvScore);
+        tvAnswerFeedback = findViewById(R.id.tvAnswerFeedback);
         buttonListen = findViewById(R.id.ListenTuVung);
         btnquit = findViewById(R.id.btnQuitHTV);
         btnback = findViewById(R.id.btnBackHTV);
@@ -293,12 +296,15 @@ public class WordMattersActivity extends AppCompatActivity {
         LinearLayout linearLayout3 = findViewById(R.id.layoutParent3);
 
         if (editText.getText().toString().equals(textAnswer)) {
-            if (wordIndex == vocabularyList.size()) {
+            if (!currentWordWrong) {
                 score += 5;
+                correctCount++;
+            }
+            if (wordIndex == vocabularyList.size()) {
                 DB.updateScore(DB.userId, user.getPoint(), score);
                 Intent intent = new Intent(WordMattersActivity.this, FinishHTVActivity.class);
                 intent.putExtra("score", score);
-                intent.putExtra("questiontrue", wordIndex);
+                intent.putExtra("questiontrue", correctCount);
                 intent.putExtra("qcount", vocabularyList.size());
                 startActivity(intent);
                 finish();
@@ -310,17 +316,24 @@ public class WordMattersActivity extends AppCompatActivity {
                 textQuestion.setText("(" + vocabularyList.get(wordIndex).getWordType() + ") - " + "(" + vocabularyList.get(wordIndex).getMeaning() + ")");
                 textAnswer = vocabularyList.get(wordIndex).getAnswer();
                 URL = vocabularyList.get(wordIndex).getAudio();
+                keys = new String[textAnswer.length()];
                 for (int i = 0; i < textAnswer.length(); i++) {
                     keys[i] = String.valueOf(textAnswer.charAt(i));
                 }
                 maxPresCounter = textAnswer.length();
                 editText.setText("");
-                score += 5;
                 wordIndex++;
+                currentWordWrong = false;
+                tvAnswerFeedback.setVisibility(View.GONE);
+                tvAnswerFeedback.setText("");
                 updateHeader();
             }
         } else {
+            currentWordWrong = true;
             UiFeedback.showAnswer(WordMattersActivity.this, false);
+            tvAnswerFeedback.setText(getString(R.string.vocab_correct_answer, textAnswer));
+            tvAnswerFeedback.setVisibility(View.VISIBLE);
+            playCurrentWordAudio();
             editText.setText("");
         }
 
@@ -340,6 +353,15 @@ public class WordMattersActivity extends AppCompatActivity {
             }
             counter++;
         }
+    }
+
+    private void playCurrentWordAudio() {
+        if (mediaPlayer == null || URL == null || URL.trim().isEmpty()) {
+            return;
+        }
+        doStop();
+        UL = URL;
+        MediaPlayerUtils.playURLMedia(WordMattersActivity.this, mediaPlayer, URL);
     }
 
     private void doStop() {
