@@ -31,6 +31,8 @@ import com.example.practicetoeicapp.database.Database;
 import com.example.practicetoeicapp.database.DatabaseAccess;
 import com.example.practicetoeicapp.luyennghe.MediaPlayerUtils;
 import com.example.practicetoeicapp.taikhoan.User;
+import com.example.practicetoeicapp.ui.AnswerReviewItem;
+import com.example.practicetoeicapp.ui.AnswerReviewUi;
 import com.example.practicetoeicapp.ui.UiFeedback;
 
 import java.util.ArrayList;
@@ -60,6 +62,7 @@ public class WordMattersActivity extends AppCompatActivity {
     private Button btnquit, btnback;
     private LinearProgressIndicator progressVocabulary;
     private ArrayList<TuVung> vocabularyList;
+    private final ArrayList<AnswerReviewItem> reviewItems = new ArrayList<>();
     private Animation smallbigforth;
     private int studySetId;
     private int score = 0;
@@ -104,7 +107,6 @@ public class WordMattersActivity extends AppCompatActivity {
                     UiFeedback.showTransient(WordMattersActivity.this,
                             getString(R.string.question_set_empty), false);
                     finish();
-                    startActivity(new Intent(WordMattersActivity.this, HocTuVungActivity.class));
                 } else {
                     startWordGame();
                 }
@@ -172,7 +174,6 @@ public class WordMattersActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 finish();
-                startActivity(new Intent(WordMattersActivity.this, HocTuVungActivity.class));
             }
         });
 
@@ -295,10 +296,16 @@ public class WordMattersActivity extends AppCompatActivity {
         LinearLayout linearLayout2 = findViewById(R.id.layoutParent2);
         LinearLayout linearLayout3 = findViewById(R.id.layoutParent3);
 
-        if (editText.getText().toString().equals(textAnswer)) {
+        String userAnswer = editText.getText().toString();
+        if (userAnswer.equals(textAnswer)) {
             if (!currentWordWrong) {
                 score += 5;
                 correctCount++;
+                reviewItems.add(new AnswerReviewItem(
+                        getString(R.string.review_vocab_question, textQuestion.getText().toString()),
+                        userAnswer,
+                        textAnswer,
+                        true));
             }
             if (wordIndex == vocabularyList.size()) {
                 DB.updateScore(DB.userId, user.getPoint(), score);
@@ -306,6 +313,7 @@ public class WordMattersActivity extends AppCompatActivity {
                 intent.putExtra("score", score);
                 intent.putExtra("questiontrue", correctCount);
                 intent.putExtra("qcount", vocabularyList.size());
+                intent.putExtra(AnswerReviewUi.EXTRA_REVIEW_ITEMS, reviewItems);
                 startActivity(intent);
                 finish();
                 return;
@@ -329,6 +337,13 @@ public class WordMattersActivity extends AppCompatActivity {
                 updateHeader();
             }
         } else {
+            if (!currentWordWrong) {
+                reviewItems.add(new AnswerReviewItem(
+                        getString(R.string.review_vocab_question, textQuestion.getText().toString()),
+                        userAnswer,
+                        textAnswer,
+                        false));
+            }
             currentWordWrong = true;
             UiFeedback.showAnswer(WordMattersActivity.this, false);
             tvAnswerFeedback.setText(getString(R.string.vocab_correct_answer, textAnswer));

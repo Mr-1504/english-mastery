@@ -67,7 +67,7 @@ public class DSTuVungActivity extends AppCompatActivity {
         imgback.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                startActivity(new Intent(DSTuVungActivity.this, HocTuVungActivity.class));
+                finish();
             }
         });
 

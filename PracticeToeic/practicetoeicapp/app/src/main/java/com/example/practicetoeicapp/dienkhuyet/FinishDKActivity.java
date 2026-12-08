@@ -14,6 +14,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.practicetoeicapp.MainActivity;
 import com.example.practicetoeicapp.R;
+import com.example.practicetoeicapp.ui.AnswerReviewUi;
 
 
 public class FinishDKActivity extends AppCompatActivity {
@@ -37,6 +38,7 @@ public class FinishDKActivity extends AppCompatActivity {
         questiontrue = intent.getIntExtra("questiontrueDK",0);
         qcount = intent.getIntExtra("qcountDK",0);
         bindViews();
+        AnswerReviewUi.bind(this);
         if(questiontrue==4){
             txtfinalqtrue.setText(getString(R.string.finish_score_format, questiontrue, qcount));
             txtcongrats.setText(R.string.finish_result_label);

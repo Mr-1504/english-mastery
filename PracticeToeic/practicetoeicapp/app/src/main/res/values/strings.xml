@@ -252,6 +252,16 @@
     <string name="finish_correct">Số câu đúng</string>
     <string name="finish_reward">Điểm nhận được</string>
     <string name="finish_return">Về trang chủ</string>
+    <string name="review_show">Xem lại bài làm</string>
+    <string name="review_hide">Ẩn bài làm</string>
+    <string name="review_title">Chi tiết bài làm</string>
+    <string name="review_only_wrong">Chỉ xem câu sai</string>
+    <string name="review_question_index">Câu %1$d</string>
+    <string name="review_your_answer">Bạn chọn: %1$s</string>
+    <string name="review_correct_answer">Đáp án đúng: %1$s</string>
+    <string name="review_no_answer">(Chưa chọn)</string>
+    <string name="review_listening_question">Bài nghe %1$d</string>
+    <string name="review_vocab_question">Từ vựng: %1$s</string>
     <string name="finish_result_label">Kết quả của bạn</string>
     <string name="finish_almost">Suýt soát rồi, cố lên!</string>
     <string name="finish_good_luck">Chúc bạn may mắn lần sau!</string>

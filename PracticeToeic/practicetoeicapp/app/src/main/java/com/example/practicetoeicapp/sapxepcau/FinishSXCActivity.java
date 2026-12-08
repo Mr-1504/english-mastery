@@ -14,6 +14,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.practicetoeicapp.MainActivity;
 import com.example.practicetoeicapp.R;
+import com.example.practicetoeicapp.ui.AnswerReviewUi;
 
 public class FinishSXCActivity extends AppCompatActivity {
 
@@ -39,6 +40,7 @@ public class FinishSXCActivity extends AppCompatActivity {
         qcount = intent.getIntExtra("qcount",0);
 
         bindViews();
+        AnswerReviewUi.bind(this);
 
 
         if(questiontrue==4){

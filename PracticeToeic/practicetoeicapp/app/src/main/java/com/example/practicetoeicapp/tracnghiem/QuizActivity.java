@@ -20,6 +20,8 @@ import com.example.practicetoeicapp.data.QuestionRepository;
 import com.example.practicetoeicapp.database.Database;
 import com.example.practicetoeicapp.database.DatabaseAccess;
 import com.example.practicetoeicapp.taikhoan.User;
+import com.example.practicetoeicapp.ui.AnswerReviewItem;
+import com.example.practicetoeicapp.ui.AnswerReviewUi;
 import com.example.practicetoeicapp.ui.UiFeedback;
 
 import java.util.ArrayList;
@@ -38,6 +40,7 @@ public class QuizActivity extends AppCompatActivity {
     Button btnback;
     LinearProgressIndicator progressTN;
     private ArrayList<CauTracNghiem> multipleChoiceQuestions;
+    private final ArrayList<AnswerReviewItem> reviewItems = new ArrayList<>();
     int questioncurrent = 0;
     int questiontrue = 0;
     int answer = 0;
@@ -96,8 +99,7 @@ public class QuizActivity extends AppCompatActivity {
                     UiFeedback.showTransient(QuizActivity.this,
                             getString(R.string.question_set_empty), false);
                     finish();
-                    startActivity(new Intent(QuizActivity.this, TracNghiemActivity.class));
-                } else {
+                                    } else {
                     startQuiz();
                 }
             }
@@ -138,7 +140,6 @@ public class QuizActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 finish();
-                startActivity(new Intent(QuizActivity.this, TracNghiemActivity.class));
             }
         });
     }
@@ -177,6 +178,7 @@ public class QuizActivity extends AppCompatActivity {
             intent.putExtra("score", score);
             intent.putExtra("questiontrue", questiontrue);
             intent.putExtra("qcount", pos);
+            intent.putExtra(AnswerReviewUi.EXTRA_REVIEW_ITEMS, reviewItems);
             startActivity(intent);
             finish();
         } else {
@@ -192,6 +194,8 @@ public class QuizActivity extends AppCompatActivity {
     public void checkans() {
         btnconfirm.setEnabled(false);
         setOptionsEnabled(false);
+        String selected = getSelectedAnswerText();
+        String correctAnswer = getAnswerText(answer);
         boolean correct = (btnop1.isChecked() && answer == 1)
                 || (btnop2.isChecked() && answer == 2)
                 || (btnop3.isChecked() && answer == 3)
@@ -200,6 +204,8 @@ public class QuizActivity extends AppCompatActivity {
             questiontrue++;
             score += 5;
         }
+        reviewItems.add(new AnswerReviewItem(multipleChoiceQuestions.get(questioncurrent).getContent(),
+                selected, correctAnswer, correct));
         UiFeedback.showAnswer(this, correct);
         txtscore.setText(getString(R.string.quiz_score, score));
     }
@@ -228,5 +234,25 @@ public class QuizActivity extends AppCompatActivity {
         btnop2.setEnabled(enabled);
         btnop3.setEnabled(enabled);
         btnop4.setEnabled(enabled);
+    }
+
+    private String getSelectedAnswerText() {
+        if (btnop1.isChecked()) return btnop1.getText().toString();
+        if (btnop2.isChecked()) return btnop2.getText().toString();
+        if (btnop3.isChecked()) return btnop3.getText().toString();
+        if (btnop4.isChecked()) return btnop4.getText().toString();
+        return "";
+    }
+
+    private String getAnswerText(int answerIndex) {
+        if (questioncurrent < 0 || questioncurrent >= multipleChoiceQuestions.size()) return "";
+        CauTracNghiem q = multipleChoiceQuestions.get(questioncurrent);
+        switch (answerIndex) {
+            case 1: return q.getAnswerA();
+            case 2: return q.getAnswerB();
+            case 3: return q.getAnswerC();
+            case 4: return q.getAnswerD();
+            default: return "";
+        }
     }
 }
