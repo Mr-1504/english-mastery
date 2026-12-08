@@ -29,6 +29,8 @@ import com.example.practicetoeicapp.data.QuestionRepository;
 import com.example.practicetoeicapp.database.Database;
 import com.example.practicetoeicapp.database.DatabaseAccess;
 import com.example.practicetoeicapp.taikhoan.User;
+import com.example.practicetoeicapp.ui.AnswerReviewItem;
+import com.example.practicetoeicapp.ui.AnswerReviewUi;
 import com.example.practicetoeicapp.ui.UiFeedback;
 
 import java.util.ArrayList;
@@ -48,6 +50,7 @@ public class ListeningActivity extends AppCompatActivity {
     LinearProgressIndicator progressLN;
     ImageView imageView;
     private ArrayList<CauLuyenNghe> listeningQuestions;
+    private final ArrayList<AnswerReviewItem> reviewItems = new ArrayList<>();
     private MediaPlayer mediaPlayer;
     private ImageButton buttonPlayAudio;
     private QuestionRepository repository;
@@ -99,8 +102,7 @@ public class ListeningActivity extends AppCompatActivity {
                     UiFeedback.showTransient(ListeningActivity.this,
                             getString(R.string.question_set_empty), false);
                     finish();
-                    startActivity(new Intent(ListeningActivity.this, LuyenNgheActivity.class));
-                } else {
+                                    } else {
                     startQuiz();
                 }
             }
@@ -181,9 +183,8 @@ public class ListeningActivity extends AppCompatActivity {
         btnquit.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                finish();
                 doStop();
-                startActivity(new Intent(ListeningActivity.this, LuyenNgheActivity.class));
+                finish();
             }
         });
     }
@@ -239,6 +240,7 @@ public class ListeningActivity extends AppCompatActivity {
             intent.putExtra("score", score);
             intent.putExtra("questiontrue", questiontrue);
             intent.putExtra("qcount", pos);
+            intent.putExtra(AnswerReviewUi.EXTRA_REVIEW_ITEMS, reviewItems);
             startActivity(intent);
             finish();
         } else {
@@ -260,6 +262,8 @@ public class ListeningActivity extends AppCompatActivity {
     public void checkans() {
         btnconfirm.setEnabled(false);
         setOptionsEnabled(false);
+        String selected = getSelectedAnswerText();
+        String correctAnswer = getAnswerText(answer);
         boolean correct = (btnop1.isChecked() && answer == 1)
                 || (btnop2.isChecked() && answer == 2)
                 || (btnop3.isChecked() && answer == 3)
@@ -268,6 +272,8 @@ public class ListeningActivity extends AppCompatActivity {
             score += 5;
             questiontrue++;
         }
+        String question = getString(R.string.review_listening_question, questioncurrent + 1);
+        reviewItems.add(new AnswerReviewItem(question, selected, correctAnswer, correct));
         UiFeedback.showAnswer(this, correct);
         txtscore.setText(getString(R.string.quiz_score, score));
     }
@@ -296,6 +302,26 @@ public class ListeningActivity extends AppCompatActivity {
         btnop2.setEnabled(enabled);
         btnop3.setEnabled(enabled);
         btnop4.setEnabled(enabled);
+    }
+
+    private String getSelectedAnswerText() {
+        if (btnop1.isChecked()) return btnop1.getText().toString();
+        if (btnop2.isChecked()) return btnop2.getText().toString();
+        if (btnop3.isChecked()) return btnop3.getText().toString();
+        if (btnop4.isChecked()) return btnop4.getText().toString();
+        return "";
+    }
+
+    private String getAnswerText(int answerIndex) {
+        if (questioncurrent < 0 || questioncurrent >= listeningQuestions.size()) return "";
+        CauLuyenNghe q = listeningQuestions.get(questioncurrent);
+        switch (answerIndex) {
+            case 1: return q.getAnswerA();
+            case 2: return q.getAnswerB();
+            case 3: return q.getAnswerC();
+            case 4: return q.getAnswerD();
+            default: return "";
+        }
     }
 
     private void onPlayAudioClicked() {

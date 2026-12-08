@@ -25,6 +25,8 @@ import com.example.practicetoeicapp.data.QuestionRepository;
 import com.example.practicetoeicapp.database.Database;
 import com.example.practicetoeicapp.database.DatabaseAccess;
 import com.example.practicetoeicapp.taikhoan.User;
+import com.example.practicetoeicapp.ui.AnswerReviewItem;
+import com.example.practicetoeicapp.ui.AnswerReviewUi;
 import com.example.practicetoeicapp.ui.UiFeedback;
 
 import java.util.ArrayList;
@@ -44,13 +46,15 @@ public class ArrangeSentencesActivity extends AppCompatActivity {
     Button btnquit, btnback;
     LinearProgressIndicator progressSXC;
     TextView textScreen, textTitle;
-    TextView tvQuestionCount, tvScore;
+    TextView tvQuestionCount, tvScore, tvAnswerFeedbackSXC;
     ArrayList<CauSapXep> sentenceArrangementQuestions;
+    private final ArrayList<AnswerReviewItem> reviewItems = new ArrayList<>();
     Animation smallbigforth;
     int studySetId;
     private int score = 0;
     int counter;
     int questionIndex = 1;
+    private boolean currentQuestionWrong = false;
     QuestionRepository repository;
     User user;
 
@@ -85,7 +89,6 @@ public class ArrangeSentencesActivity extends AppCompatActivity {
                     UiFeedback.showTransient(ArrangeSentencesActivity.this,
                             getString(R.string.question_set_empty), false);
                     finish();
-                    startActivity(new Intent(ArrangeSentencesActivity.this, SapXepCauActivity.class));
                 } else {
                     startGame();
                 }
@@ -131,7 +134,6 @@ public class ArrangeSentencesActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 finish();
-                startActivity(new Intent(ArrangeSentencesActivity.this, SapXepCauActivity.class));
             }
         });
     }
@@ -141,6 +143,7 @@ public class ArrangeSentencesActivity extends AppCompatActivity {
         textTitle = findViewById(R.id.textOption);
         tvQuestionCount = findViewById(R.id.tvQuestionSXC);
         tvScore = findViewById(R.id.tvScoreSXC);
+        tvAnswerFeedbackSXC = findViewById(R.id.tvAnswerFeedbackSXC);
         btnquit = findViewById(R.id.btnQuitSXC);
         btnback = findViewById(R.id.btnBackSXC);
         progressSXC = findViewById(R.id.progressSXC);
@@ -250,14 +253,25 @@ public class ArrangeSentencesActivity extends AppCompatActivity {
         LinearLayout Part3 = findViewById(R.id.layoutPart3);
         LinearLayout Part4 = findViewById(R.id.layoutPart4);
 
-        if (editText.getText().toString().equals(textAnswer)) {
-            if (questionIndex == sentenceArrangementQuestions.size()) {
+        String userAnswer = editText.getText().toString();
+        boolean correct = userAnswer.equals(textAnswer);
+
+        if (correct) {
+            if (!currentQuestionWrong) {
                 score += 5;
+                reviewItems.add(new AnswerReviewItem(textAnswer, userAnswer, textAnswer, true));
+            }
+            if (questionIndex == sentenceArrangementQuestions.size()) {
                 DB.updateScore(DB.userId, user.getPoint(), score);
+                int correctCount = 0;
+                for (AnswerReviewItem item : reviewItems) {
+                    if (item.isCorrect()) correctCount++;
+                }
                 Intent intent = new Intent(ArrangeSentencesActivity.this, FinishSXCActivity.class);
                 intent.putExtra("score", score);
-                intent.putExtra("questiontrue", questionIndex);
+                intent.putExtra("questiontrue", correctCount);
                 intent.putExtra("qcount", sentenceArrangementQuestions.size());
+                intent.putExtra(AnswerReviewUi.EXTRA_REVIEW_ITEMS, reviewItems);
                 startActivity(intent);
                 finish();
                 return;
@@ -269,11 +283,19 @@ public class ArrangeSentencesActivity extends AppCompatActivity {
                 keys[2] = sentenceArrangementQuestions.get(questionIndex).getPart3();
                 keys[3] = sentenceArrangementQuestions.get(questionIndex).getPart4();
                 editText.setText("");
-                score += 5;
                 questionIndex++;
+                currentQuestionWrong = false;
+                tvAnswerFeedbackSXC.setVisibility(View.GONE);
+                tvAnswerFeedbackSXC.setText("");
             }
         } else {
+            if (!currentQuestionWrong) {
+                reviewItems.add(new AnswerReviewItem(textAnswer, userAnswer, textAnswer, false));
+            }
+            currentQuestionWrong = true;
             UiFeedback.showAnswer(ArrangeSentencesActivity.this, false);
+            tvAnswerFeedbackSXC.setText(getString(R.string.vocab_correct_answer, textAnswer));
+            tvAnswerFeedbackSXC.setVisibility(View.VISIBLE);
             editText.setText("");
         }
 

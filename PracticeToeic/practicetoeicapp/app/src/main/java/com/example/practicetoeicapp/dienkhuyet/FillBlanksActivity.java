@@ -25,6 +25,8 @@ import com.example.practicetoeicapp.data.QuestionRepository;
 import com.example.practicetoeicapp.database.Database;
 import com.example.practicetoeicapp.database.DatabaseAccess;
 import com.example.practicetoeicapp.taikhoan.User;
+import com.example.practicetoeicapp.ui.AnswerReviewItem;
+import com.example.practicetoeicapp.ui.AnswerReviewUi;
 import com.example.practicetoeicapp.ui.UiFeedback;
 
 import java.util.ArrayList;
@@ -45,6 +47,7 @@ public class FillBlanksActivity extends AppCompatActivity {
     Button btnconfirm, btnQuit, btnback;
     LinearProgressIndicator progressDK;
     private ArrayList<CauDienKhuyet> fillBlankQuestions;
+    private final ArrayList<AnswerReviewItem> reviewItems = new ArrayList<>();
     int questioncurrent = 0;
     int questiontrue = 0;
     String answer;
@@ -89,8 +92,7 @@ public class FillBlanksActivity extends AppCompatActivity {
                     UiFeedback.showTransient(FillBlanksActivity.this,
                             getString(R.string.question_set_empty), false);
                     finish();
-                    startActivity(new Intent(FillBlanksActivity.this, DienKhuyetActivity.class));
-                } else {
+                                    } else {
                     startQuiz();
                 }
             }
@@ -135,7 +137,6 @@ public class FillBlanksActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 finish();
-                startActivity(new Intent(FillBlanksActivity.this, DienKhuyetActivity.class));
             }
         });
     }
@@ -173,6 +174,7 @@ public class FillBlanksActivity extends AppCompatActivity {
             intent.putExtra("scoreDK", score);
             intent.putExtra("questiontrueDK", questiontrue);
             intent.putExtra("qcountDK", pos);
+            intent.putExtra(AnswerReviewUi.EXTRA_REVIEW_ITEMS, reviewItems);
             startActivity(intent);
             finish();
         } else {
@@ -243,7 +245,10 @@ public class FillBlanksActivity extends AppCompatActivity {
         btnconfirm.setEnabled(false);
         edtAnswerDK.setEnabled(false);
         setHintChipsEnabled(false);
-        lastAnswerCorrect = answer.equals(edtAnswerDK.getText().toString());
+        String userAnswer = edtAnswerDK.getText().toString();
+        lastAnswerCorrect = answer.equals(userAnswer);
+        reviewItems.add(new AnswerReviewItem(fillBlankQuestions.get(questioncurrent).getContent(),
+                userAnswer, answer, lastAnswerCorrect));
         if (lastAnswerCorrect) {
             UiFeedback.showAnswer(this, true);
             edtAnswerDK.setTextColor(ContextCompat.getColor(this, R.color.app_success));
