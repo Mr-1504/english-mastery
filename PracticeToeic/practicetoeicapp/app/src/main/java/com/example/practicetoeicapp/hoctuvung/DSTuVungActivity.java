@@ -1,7 +1,10 @@
 package com.example.practicetoeicapp.hoctuvung;
 
 import android.content.Intent;
+import android.media.AudioManager;
+import android.media.MediaPlayer;
 import android.os.Bundle;
+import android.speech.tts.TextToSpeech;
 import android.view.View;
 import android.widget.Button;
 import android.widget.GridView;
@@ -11,10 +14,12 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.practicetoeicapp.R;
 import com.example.practicetoeicapp.data.QuestionRepository;
+import com.example.practicetoeicapp.luyennghe.MediaPlayerUtils;
 import com.example.practicetoeicapp.ui.UiFeedback;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class DSTuVungActivity extends AppCompatActivity {
 
@@ -24,6 +29,9 @@ public class DSTuVungActivity extends AppCompatActivity {
     ArrayList<TuVung> vocabularyList;
     DSTuVungAdapter adapter;
     QuestionRepository repository;
+    private MediaPlayer mediaPlayer;
+    private TextToSpeech textToSpeech;
+    private boolean ttsReady = false;
 
     int studySetId;
 
@@ -41,8 +49,19 @@ public class DSTuVungActivity extends AppCompatActivity {
         vocabularyList = new ArrayList<>();
         adapter = new DSTuVungAdapter(DSTuVungActivity.this,
                 R.layout.row_dstuvung, vocabularyList);
+        adapter.setOnVocabularyClickListener(this::speakVocabulary);
         vocabularyItems.setAdapter(adapter);
         repository = QuestionRepository.getInstance();
+        mediaPlayer = new MediaPlayer();
+        mediaPlayer.setAudioStreamType(AudioManager.STREAM_MUSIC);
+        mediaPlayer.setOnPreparedListener(MediaPlayer::start);
+        textToSpeech = new TextToSpeech(this, status -> {
+            if (status == TextToSpeech.SUCCESS) {
+                int result = textToSpeech.setLanguage(Locale.US);
+                ttsReady = result != TextToSpeech.LANG_MISSING_DATA
+                        && result != TextToSpeech.LANG_NOT_SUPPORTED;
+            }
+        });
         loadVocabulary();
 
         imgback.setOnClickListener(new View.OnClickListener() {
@@ -81,5 +100,60 @@ public class DSTuVungActivity extends AppCompatActivity {
                         getString(R.string.admin_list_error));
             }
         });
+    }
+
+    private void speakVocabulary(TuVung vocabulary) {
+        if (vocabulary == null) {
+            return;
+        }
+        stopAudio();
+        String audioUrl = vocabulary.getAudio();
+        if (audioUrl != null && !audioUrl.trim().isEmpty()) {
+            MediaPlayerUtils.playURLMedia(this, mediaPlayer, audioUrl);
+            return;
+        }
+        String word = vocabulary.getAnswer();
+        if (ttsReady && textToSpeech != null && word != null && !word.trim().isEmpty()) {
+            textToSpeech.speak(word, TextToSpeech.QUEUE_FLUSH, null, "vocab_" + vocabulary.getVocabularyId());
+        }
+    }
+
+    private void stopAudio() {
+        if (mediaPlayer != null) {
+            try {
+                if (mediaPlayer.isPlaying()) {
+                    mediaPlayer.stop();
+                }
+                mediaPlayer.reset();
+            } catch (IllegalStateException ignored) {
+            }
+        }
+        if (textToSpeech != null) {
+            try {
+                textToSpeech.stop();
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        stopAudio();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (mediaPlayer != null) {
+            stopAudio();
+            mediaPlayer.release();
+            mediaPlayer = null;
+        }
+        if (textToSpeech != null) {
+            textToSpeech.stop();
+            textToSpeech.shutdown();
+            textToSpeech = null;
+        }
+        super.onDestroy();
     }
 }

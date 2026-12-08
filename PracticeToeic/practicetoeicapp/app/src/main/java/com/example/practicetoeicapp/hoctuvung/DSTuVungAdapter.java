@@ -14,14 +14,24 @@ import com.example.practicetoeicapp.R;
 import java.util.List;
 
 public class DSTuVungAdapter  extends BaseAdapter {
+
+    public interface OnVocabularyClickListener {
+        void onVocabularyClick(TuVung vocabulary);
+    }
+
     private Context context;
     private int layout;
     private List<TuVung> vocabularyItems;
+    private OnVocabularyClickListener listener;
 
     public DSTuVungAdapter(Context context, int layout, List<TuVung> vocabularyItems) {
         this.context = context;
         this.layout = layout;
         this.vocabularyItems = vocabularyItems;
+    }
+
+    public void setOnVocabularyClickListener(OnVocabularyClickListener listener) {
+        this.listener = listener;
     }
 
 
@@ -72,6 +82,11 @@ public class DSTuVungAdapter  extends BaseAdapter {
         Glide.with(context)
                 .load(vocabulary.getImageUrl())
                 .into(holder.imgHinh);
+        convertView.setOnClickListener(v -> {
+            if (listener != null) {
+                listener.onVocabularyClick(vocabulary);
+            }
+        });
         return convertView;
 
 
