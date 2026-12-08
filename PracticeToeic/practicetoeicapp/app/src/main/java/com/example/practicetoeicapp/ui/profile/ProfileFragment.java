@@ -3,7 +3,6 @@ package com.example.practicetoeicapp.ui.profile;
 import android.content.Intent;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
-import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -24,7 +23,6 @@ import com.example.practicetoeicapp.taikhoan.LoginActivity;
 import com.example.practicetoeicapp.taikhoan.RankingActivity;
 import com.example.practicetoeicapp.taikhoan.ThongTinTaikhoanActivity;
 import com.example.practicetoeicapp.theme.ThemePrefs;
-import com.example.practicetoeicapp.ui.UiFeedback;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
@@ -33,18 +31,19 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Locale;
 
 public class ProfileFragment extends Fragment {
 
     private static final String DATABASE_NAME = "HocNgonNgu.db";
-    private static final String FEEDBACK_EMAIL = "21102003tai@gmail.com";
     private DatabaseAccess DB;
     private SQLiteDatabase database;
     private TextView tvProfileName;
     private TextView tvProfileEmail;
     private TextView tvProfilePoint;
-    private TextView tvProfileRole;
+    private TextView tvProfileRank;
     private TextView tvRole;
     private TextView tvThemeValue;
     private TextView profileAvatar;
@@ -64,7 +63,7 @@ public class ProfileFragment extends Fragment {
         tvProfileName = root.findViewById(R.id.tvProfileName);
         tvProfileEmail = root.findViewById(R.id.tvProfileEmail);
         tvProfilePoint = root.findViewById(R.id.tvProfilePoint);
-        tvProfileRole = root.findViewById(R.id.tvProfileRole);
+        tvProfileRank = root.findViewById(R.id.tvProfileRank);
         tvRole = root.findViewById(R.id.tvRole);
         tvThemeValue = root.findViewById(R.id.tvThemeValue);
         profileAvatar = root.findViewById(R.id.profileAvatar);
@@ -115,13 +114,13 @@ public class ProfileFragment extends Fragment {
     }
 
     private void loadUser() {
-        if (DB == null || DB.iduser == null || DB.iduser.isEmpty()) {
+        if (DB == null || DB.userId == null || DB.userId.isEmpty()) {
             return;
         }
         database = Database.initDatabase(requireActivity(), DATABASE_NAME);
         Cursor cursor = database.rawQuery(
                 "SELECT LastName, FirstName, Point, Email, Role FROM User WHERE ID_User = ?",
-                new String[]{DB.iduser});
+                new String[]{DB.userId});
         String lastName = "";
         String firstName = "";
         int point = 0;
@@ -153,17 +152,17 @@ public class ProfileFragment extends Fragment {
                 ? getString(R.string.profile_admin)
                 : getString(R.string.profile_member);
         tvRole.setText(roleLabel);
-        tvProfileRole.setText(roleLabel);
 
         boolean isAdmin = role == 0;
         rowAdmin.setVisibility(isAdmin ? View.VISIBLE : View.GONE);
         dividerAdmin.setVisibility(isAdmin ? View.VISIBLE : View.GONE);
+        loadRank();
     }
 
     private void loadAvatar(String initial) {
-        if (DB == null || DB.iduser == null) return;
+        if (DB == null || DB.userId == null) return;
         DatabaseReference ref = FirebaseDatabase.getInstance().getReference("User")
-                .child(DB.iduser).child("avatarUrl");
+                .child(DB.userId).child("avatarUrl");
         ref.addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(DataSnapshot snapshot) {
@@ -186,6 +185,44 @@ public class ProfileFragment extends Fragment {
         });
     }
 
+    private void loadRank() {
+        if (DB == null || DB.userId == null || DB.userId.isEmpty() || tvProfileRank == null) {
+            return;
+        }
+        tvProfileRank.setText("--");
+        FirebaseDatabase.getInstance().getReference("User").orderByChild("point")
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        if (!isAdded() || tvProfileRank == null) {
+                            return;
+                        }
+                        ArrayList<String> rankedUserIds = new ArrayList<>();
+                        for (DataSnapshot dataSnapshot : snapshot.getChildren()) {
+                            Long roleValue = dataSnapshot.child("role").getValue(Long.class);
+                            if (roleValue != null && roleValue == 0) {
+                                continue;
+                            }
+                            String uid = dataSnapshot.getKey();
+                            if (uid != null) {
+                                rankedUserIds.add(uid);
+                            }
+                        }
+                        Collections.reverse(rankedUserIds);
+                        int index = rankedUserIds.indexOf(DB.userId);
+                        tvProfileRank.setText(index >= 0 ? "#" + (index + 1) : "--");
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                        if (!isAdded() || tvProfileRank == null) {
+                            return;
+                        }
+                        tvProfileRank.setText("--");
+                    }
+                });
+    }
+
     private void confirmLogout() {
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.logout_dialog_title)
@@ -204,15 +241,10 @@ public class ProfileFragment extends Fragment {
     }
 
     private void sendFeedback() {
-        Intent intent = new Intent(Intent.ACTION_SEND);
-        intent.setData(Uri.parse("mailto:"));
-        intent.setType("text/plain");
-        intent.putExtra(Intent.EXTRA_EMAIL, new String[]{FEEDBACK_EMAIL});
-        intent.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.email_subject));
-        try {
-            startActivity(Intent.createChooser(intent, getString(R.string.email_chooser)));
-        } catch (Exception exception) {
-            UiFeedback.showTransient(requireActivity(), exception.getMessage(), false);
-        }
+        Intent intent = new Intent(requireContext(), FeedbackActivity.class);
+        CharSequence name = tvProfileName.getText();
+        intent.putExtra(FeedbackActivity.EXTRA_USER_NAME,
+                name == null ? "" : name.toString());
+        startActivity(intent);
     }
 }

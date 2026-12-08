@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class AdminBoTracNghiemActivity extends AppCompatActivity {
-    ArrayList<BoHocTap> listBoTracNghiem;
+    ArrayList<BoHocTap> studySetList;
     BoHocTapAdapter adapter;
     AdminListController listController;
     QuestionRepository repository;
@@ -32,9 +32,9 @@ public class AdminBoTracNghiemActivity extends AppCompatActivity {
                 false,
                 R.string.admin_list_empty);
         repository = QuestionRepository.getInstance();
-        listBoTracNghiem = new ArrayList<>();
+        studySetList = new ArrayList<>();
         adapter = new BoHocTapAdapter(AdminBoTracNghiemActivity.this,
-                R.layout.row_botracnghiem, listBoTracNghiem);
+                R.layout.row_botracnghiem, studySetList);
         listController.listView.setAdapter(adapter);
 
         listController.bindBack(v -> finish());
@@ -42,7 +42,7 @@ public class AdminBoTracNghiemActivity extends AppCompatActivity {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
                 Intent intent = new Intent(AdminBoTracNghiemActivity.this, AdminTracNghiemActivity.class);
-                intent.putExtra("idBoTracNghiem", listBoTracNghiem.get(position).getIdBo());
+                intent.putExtra("idBoTracNghiem", studySetList.get(position).getStudySetId());
                 startActivity(intent);
             }
         });
@@ -51,16 +51,16 @@ public class AdminBoTracNghiemActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        loadBoTracNghiem();
+        loadStudySets();
     }
 
-    private void loadBoTracNghiem() {
+    private void loadStudySets() {
         listController.showLoading();
-        repository.loadBoHocTap(new QuestionRepository.DataCallback<List<BoHocTap>>() {
+        repository.loadStudySets(new QuestionRepository.DataCallback<List<BoHocTap>>() {
             @Override
             public void onSuccess(List<BoHocTap> data) {
-                listBoTracNghiem.clear();
-                listBoTracNghiem.addAll(data);
+                studySetList.clear();
+                studySetList.addAll(data);
                 adapter.notifyDataSetChanged();
                 listController.showContent(data.isEmpty());
             }

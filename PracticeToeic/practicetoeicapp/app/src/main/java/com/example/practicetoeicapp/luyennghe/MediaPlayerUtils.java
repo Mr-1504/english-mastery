@@ -16,9 +16,17 @@ public class MediaPlayerUtils {
 
     // String videoURL = "https://raw.githubusercontent.com/o7planning/webexamples/master/_testdatas_/yodel.mp3";
     public static void playURLMedia(Activity activity, MediaPlayer mediaPlayer, String videoURL)  {
+        if (mediaPlayer == null || videoURL == null || videoURL.trim().isEmpty()) {
+            Log.e(LOG_TAG, "Error Play URL Media: empty media player or URL");
+            UiFeedback.showError(activity, activity.getString(R.string.form_audio_error));
+            return;
+        }
         try {
             Log.i(LOG_TAG, "Media URL: "+ videoURL);
 
+            // Reset first so a repeated tap restarts the audio instead of throwing
+            // IllegalStateException from setDataSource while the player is busy.
+            mediaPlayer.reset();
             Uri uri= Uri.parse( videoURL );
             mediaPlayer.setDataSource(activity, uri);
             mediaPlayer.prepareAsync();

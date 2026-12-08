@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class AdminBoTuVungActivity extends AppCompatActivity {
-    ArrayList<BoHocTap> listBoTuVung;
+    ArrayList<BoHocTap> studySetList;
     BoHocTapAdapter adapter;
     AdminListController listController;
     QuestionRepository repository;
@@ -32,9 +32,9 @@ public class AdminBoTuVungActivity extends AppCompatActivity {
                 false,
                 R.string.admin_list_empty);
         repository = QuestionRepository.getInstance();
-        listBoTuVung = new ArrayList<>();
+        studySetList = new ArrayList<>();
         adapter = new BoHocTapAdapter(AdminBoTuVungActivity.this,
-                R.layout.row_botuvung, listBoTuVung);
+                R.layout.row_botuvung, studySetList);
         listController.listView.setAdapter(adapter);
 
         listController.bindBack(v -> finish());
@@ -42,7 +42,7 @@ public class AdminBoTuVungActivity extends AppCompatActivity {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
                 Intent intent = new Intent(AdminBoTuVungActivity.this, AdminTuVungActivity.class);
-                intent.putExtra("idBoTuVung", listBoTuVung.get(position).getIdBo());
+                intent.putExtra("idBoTuVung", studySetList.get(position).getStudySetId());
                 startActivity(intent);
             }
         });
@@ -51,16 +51,16 @@ public class AdminBoTuVungActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        loadBoTuVung();
+        loadStudySets();
     }
 
-    private void loadBoTuVung() {
+    private void loadStudySets() {
         listController.showLoading();
-        repository.loadBoHocTap(new QuestionRepository.DataCallback<List<BoHocTap>>() {
+        repository.loadStudySets(new QuestionRepository.DataCallback<List<BoHocTap>>() {
             @Override
             public void onSuccess(List<BoHocTap> data) {
-                listBoTuVung.clear();
-                listBoTuVung.addAll(data);
+                studySetList.clear();
+                studySetList.addAll(data);
                 adapter.notifyDataSetChanged();
                 listController.showContent(data.isEmpty());
             }

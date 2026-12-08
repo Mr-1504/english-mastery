@@ -46,11 +46,11 @@ public class MainActivity extends AppCompatActivity {
 
         DB = DatabaseAccess.getInstance(getApplicationContext());
         resolveCurrentUser();
-        if (DB.iduser == null || DB.iduser.isEmpty()) {
+        if (DB.userId == null || DB.userId.isEmpty()) {
             goToLogin();
             return;
         }
-        LayUser();
+        loadUser();
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
@@ -110,12 +110,12 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void resolveCurrentUser() {
-        if (DB.iduser != null && !DB.iduser.isEmpty()) {
+        if (DB.userId != null && !DB.userId.isEmpty()) {
             return;
         }
         FirebaseUser firebaseUser = FirebaseAuth.getInstance().getCurrentUser();
         if (firebaseUser != null) {
-            DB.iduser = firebaseUser.getUid();
+            DB.userId = firebaseUser.getUid();
         }
     }
 
@@ -126,24 +126,24 @@ public class MainActivity extends AppCompatActivity {
         finish();
     }
 
-    public void LayUser() {
+    public void loadUser() {
         database = Database.initDatabase(this, DATABASE_NAME);
         Cursor cursor = database.rawQuery("SELECT * FROM User WHERE ID_User = ?",
-                new String[]{DB.iduser});
+                new String[]{DB.userId});
         if (cursor.moveToFirst()) {
             String idUser = cursor.getString(cursor.getColumnIndexOrThrow("ID_User"));
             String lastName = cursor.getString(cursor.getColumnIndexOrThrow("LastName"));
             String firstName = cursor.getString(cursor.getColumnIndexOrThrow("FirstName"));
             int point = cursor.getInt(cursor.getColumnIndexOrThrow("Point"));
             String email = cursor.getString(cursor.getColumnIndexOrThrow("Email"));
-            String sdt = cursor.getString(cursor.getColumnIndexOrThrow("SDT"));
+            String phone = cursor.getString(cursor.getColumnIndexOrThrow("SDT"));
             int role = cursor.getInt(cursor.getColumnIndexOrThrow("Role"));
-            user = new User(idUser, lastName, firstName, point, email, sdt, role);
+            user = new User(idUser, lastName, firstName, point, email, phone, role);
         } else {
             FirebaseUser firebaseUser = FirebaseAuth.getInstance().getCurrentUser();
             String email = firebaseUser != null && firebaseUser.getEmail() != null
                     ? firebaseUser.getEmail() : "";
-            user = new User(DB.iduser, "", "Bạn", 0, email, "", 1);
+            user = new User(DB.userId, "", "Bạn", 0, email, "", 1);
         }
         cursor.close();
     }

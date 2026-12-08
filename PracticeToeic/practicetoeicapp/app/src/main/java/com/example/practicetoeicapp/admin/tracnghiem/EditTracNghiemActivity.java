@@ -18,8 +18,8 @@ import java.util.ArrayList;
 
 public class EditTracNghiemActivity extends AppCompatActivity {
     View imgBack, imgEdit;
-    EditText edtNoiDung, edtDapAnA, edtDapAnB, edtDapAnC, edtDapAnD;
-    Spinner spnDapAnTrue;
+    EditText edtContent, edtAnswerA, edtAnswerB, edtAnswerC, edtAnswerD;
+    Spinner spinnerCorrectAnswer;
     QuestionRepository repository;
     int idTN;
 
@@ -29,40 +29,40 @@ public class EditTracNghiemActivity extends AppCompatActivity {
         setContentView(R.layout.activity_edit_tracnghiem);
         imgBack = findViewById(R.id.imgBackEditTN);
         imgEdit = findViewById(R.id.imgEditTN);
-        edtNoiDung = findViewById(R.id.edtCauHoiEditTN);
-        edtDapAnA = findViewById(R.id.edtDapAnAEditTN);
-        edtDapAnB = findViewById(R.id.edtDapAnBEditTN);
-        edtDapAnC = findViewById(R.id.edtDapAnCEditTN);
-        edtDapAnD = findViewById(R.id.edtDapAnDEditTN);
-        spnDapAnTrue = findViewById(R.id.spnDapAnTrueEditTN);
+        edtContent = findViewById(R.id.edtCauHoiEditTN);
+        edtAnswerA = findViewById(R.id.edtDapAnAEditTN);
+        edtAnswerB = findViewById(R.id.edtDapAnBEditTN);
+        edtAnswerC = findViewById(R.id.edtDapAnCEditTN);
+        edtAnswerD = findViewById(R.id.edtDapAnDEditTN);
+        spinnerCorrectAnswer = findViewById(R.id.spnDapAnTrueEditTN);
         repository = QuestionRepository.getInstance();
-        ArrayList<String> listDapAn = new ArrayList<>();
-        listDapAn.add("A");
-        listDapAn.add("B");
-        listDapAn.add("C");
-        listDapAn.add("D");
-        ArrayAdapter<String> dapAnAdapter = new ArrayAdapter<>(EditTracNghiemActivity.this,
-                R.layout.support_simple_spinner_dropdown_item, listDapAn);
-        spnDapAnTrue.setAdapter(dapAnAdapter);
+        ArrayList<String> answerList = new ArrayList<>();
+        answerList.add("A");
+        answerList.add("B");
+        answerList.add("C");
+        answerList.add("D");
+        ArrayAdapter<String> answerAdapter = new ArrayAdapter<>(EditTracNghiemActivity.this,
+                R.layout.support_simple_spinner_dropdown_item, answerList);
+        spinnerCorrectAnswer.setAdapter(answerAdapter);
         idTN = getIntent().getIntExtra("ID_TN", -1);
-        loadTracNghiem();
+        loadMultipleChoice();
     }
 
-    private void loadTracNghiem() {
-        repository.loadTracNghiemById(idTN, new QuestionRepository.DataCallback<CauTracNghiem>() {
+    private void loadMultipleChoice() {
+        repository.loadMultipleChoiceById(idTN, new QuestionRepository.DataCallback<CauTracNghiem>() {
             @Override
-            public void onSuccess(CauTracNghiem tracNghiem) {
-                edtNoiDung.setText(tracNghiem.getNoidung());
-                edtDapAnA.setText(tracNghiem.getDapanA());
-                edtDapAnB.setText(tracNghiem.getDapanB());
-                edtDapAnC.setText(tracNghiem.getDapanC());
-                edtDapAnD.setText(tracNghiem.getDapanD());
+            public void onSuccess(CauTracNghiem multipleChoice) {
+                edtContent.setText(multipleChoice.getContent());
+                edtAnswerA.setText(multipleChoice.getAnswerA());
+                edtAnswerB.setText(multipleChoice.getAnswerB());
+                edtAnswerC.setText(multipleChoice.getAnswerC());
+                edtAnswerD.setText(multipleChoice.getAnswerD());
                 int position = 0;
                 try {
-                    position = Integer.parseInt(tracNghiem.getDapanTrue()) - 1;
+                    position = Integer.parseInt(multipleChoice.getCorrectAnswer()) - 1;
                 } catch (NumberFormatException ignored) {
                 }
-                spnDapAnTrue.setSelection(Math.max(0, Math.min(3, position)));
+                spinnerCorrectAnswer.setSelection(Math.max(0, Math.min(3, position)));
                 imgBack.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
@@ -72,22 +72,22 @@ public class EditTracNghiemActivity extends AppCompatActivity {
                 imgEdit.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
-                        String noidung = edtNoiDung.getText().toString().trim();
-                        String dapanA = edtDapAnA.getText().toString().trim();
-                        String dapanB = edtDapAnB.getText().toString().trim();
-                        String dapanC = edtDapAnC.getText().toString().trim();
-                        String dapanD = edtDapAnD.getText().toString().trim();
-                        if (noidung.isEmpty() || dapanA.isEmpty() || dapanB.isEmpty()
-                                || dapanC.isEmpty() || dapanD.isEmpty()) {
+                        String content = edtContent.getText().toString().trim();
+                        String answerA = edtAnswerA.getText().toString().trim();
+                        String answerB = edtAnswerB.getText().toString().trim();
+                        String answerC = edtAnswerC.getText().toString().trim();
+                        String answerD = edtAnswerD.getText().toString().trim();
+                        if (content.isEmpty() || answerA.isEmpty() || answerB.isEmpty()
+                                || answerC.isEmpty() || answerD.isEmpty()) {
                             UiFeedback.showTransient(EditTracNghiemActivity.this,
                                     getString(R.string.feedback_required_fields), false);
                             return;
                         }
-                        String dapanTrue = String.valueOf(spnDapAnTrue.getSelectedItemPosition() + 1);
+                        String correctAnswer = String.valueOf(spinnerCorrectAnswer.getSelectedItemPosition() + 1);
                         final AlertDialog loading = UiFeedback.showLoading(EditTracNghiemActivity.this,
                                 R.string.feedback_saving);
-                        repository.updateTracNghiem(tracNghiem.getIdcau(), tracNghiem.getIdbo(),
-                                noidung, dapanA, dapanB, dapanC, dapanD, dapanTrue,
+                        repository.updateMultipleChoice(multipleChoice.getQuestionId(), multipleChoice.getStudySetId(),
+                                content, answerA, answerB, answerC, answerD, correctAnswer,
                                 new QuestionRepository.DataCallback<Void>() {
                                     @Override
                                     public void onSuccess(Void data) {

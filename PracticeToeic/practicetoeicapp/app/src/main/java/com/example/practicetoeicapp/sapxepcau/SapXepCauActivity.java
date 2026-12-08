@@ -11,10 +11,10 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.example.practicetoeicapp.MainActivity;
 import com.example.practicetoeicapp.R;
 import com.example.practicetoeicapp.bohoctap.BoHocTap;
 import com.example.practicetoeicapp.bohoctap.BoHocTapAdapter;
+import com.example.practicetoeicapp.data.FirestoreContract;
 import com.example.practicetoeicapp.data.QuestionRepository;
 
 import java.util.ArrayList;
@@ -25,31 +25,31 @@ public class SapXepCauActivity extends AppCompatActivity {
     ImageView imgback;
     ProgressBar progressBar;
     TextView emptyState;
-    ArrayList<BoHocTap> boTuVungs;
+    ArrayList<BoHocTap> studySets;
     BoHocTapAdapter adapter;
-    ListView botuvungs;
+    ListView studySetListView;
     QuestionRepository repository;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_sapxepcau);
-        botuvungs = findViewById(R.id.listviewSXC);
+        studySetListView = findViewById(R.id.listviewSXC);
         imgback = findViewById(R.id.imgVBackSXC);
         progressBar = findViewById(R.id.progressBar);
         emptyState = findViewById(R.id.emptyState);
-        boTuVungs = new ArrayList<>();
+        studySets = new ArrayList<>();
         adapter = new BoHocTapAdapter(SapXepCauActivity.this,
-                R.layout.row_bosapxepcau, boTuVungs);
-        botuvungs.setAdapter(adapter);
+                R.layout.row_bosapxepcau, studySets);
+        studySetListView.setAdapter(adapter);
         repository = QuestionRepository.getInstance();
-        loadBoHocTap();
+        loadStudySets();
 
-        botuvungs.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+        studySetListView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
                 Intent sxc = new Intent(SapXepCauActivity.this, ArrangeSentencesActivity.class);
-                sxc.putExtra("idbo", boTuVungs.get(position).getIdBo());
+                sxc.putExtra("idbo", studySets.get(position).getStudySetId());
                 startActivity(sxc);
             }
         });
@@ -57,20 +57,17 @@ public class SapXepCauActivity extends AppCompatActivity {
         imgback.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent intent = new Intent(SapXepCauActivity.this, MainActivity.class);
-                intent.putExtras(getIntent());
-                startActivity(intent);
-                finish();
+                getOnBackPressedDispatcher().onBackPressed();
             }
         });
     }
 
-    private void loadBoHocTap() {
-        repository.loadBoHocTap(new QuestionRepository.DataCallback<List<BoHocTap>>() {
+    private void loadStudySets() {
+        repository.loadStudySetsWithContent(FirestoreContract.COL_SAP_XEP_CAU, new QuestionRepository.DataCallback<List<BoHocTap>>() {
             @Override
             public void onSuccess(List<BoHocTap> data) {
-                boTuVungs.clear();
-                boTuVungs.addAll(data);
+                studySets.clear();
+                studySets.addAll(data);
                 adapter.notifyDataSetChanged();
                 progressBar.setVisibility(View.GONE);
                 emptyState.setVisibility(data.isEmpty() ? View.VISIBLE : View.GONE);

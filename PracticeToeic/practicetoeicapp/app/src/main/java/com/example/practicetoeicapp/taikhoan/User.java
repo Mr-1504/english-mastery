@@ -1,34 +1,40 @@
 package com.example.practicetoeicapp.taikhoan;
 
+import com.google.firebase.database.PropertyName;
+
 public class User {
-    private String iduser;
+    @PropertyName("iduser")
+    private String userId;
     private String lastName;
     private String firstName;
     private int Point;
     private String Email;
-    private String SDT;
+    @PropertyName("sdt")
+    private String phone;
     private int Role;
     private String avatarUrl;
 
     public User() {
     }
 
-    public User(String iduser, String lastName, String firstName, int point, String email, String SDT, int role) {
-        this.iduser = iduser;
+    public User(String userId, String lastName, String firstName, int point, String email, String phone, int role) {
+        this.userId = userId;
         this.lastName = lastName;
         this.firstName = firstName;
         Point = point;
         Email = email;
-        this.SDT = SDT;
+        this.phone = phone;
         this.Role = role;
     }
 
-    public String getIduser() {
-        return iduser;
+    @PropertyName("iduser")
+    public String getUserId() {
+        return userId;
     }
 
-    public void setIduser(String iduser) {
-        this.iduser = iduser;
+    @PropertyName("iduser")
+    public void setUserId(String userId) {
+        this.userId = userId;
     }
 
     public String getLastName() {
@@ -69,12 +75,14 @@ public class User {
         Email = email;
     }
 
-    public String getSDT() {
-        return SDT;
+    @PropertyName("sdt")
+    public String getPhone() {
+        return phone;
     }
 
-    public void setSDT(String SDT) {
-        this.SDT = SDT;
+    @PropertyName("sdt")
+    public void setPhone(String phone) {
+        this.phone = phone;
     }
 
     public int getRole() {

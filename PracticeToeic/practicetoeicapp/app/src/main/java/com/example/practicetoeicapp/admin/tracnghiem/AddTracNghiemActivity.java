@@ -17,10 +17,10 @@ import java.util.ArrayList;
 
 public class AddTracNghiemActivity extends AppCompatActivity {
     View imgBack, imgAdd;
-    EditText edtNoiDung, edtDapAnA, edtDapAnB, edtDapAnC, edtDapAnD;
-    Spinner spnDapAnTrue;
+    EditText edtContent, edtAnswerA, edtAnswerB, edtAnswerC, edtAnswerD;
+    Spinner spinnerCorrectAnswer;
     QuestionRepository repository;
-    int idBTN = 0;
+    int studySetId = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -28,22 +28,22 @@ public class AddTracNghiemActivity extends AppCompatActivity {
         setContentView(R.layout.activity_add_tracnghiem);
         imgBack = findViewById(R.id.imgBackAddTN);
         imgAdd = findViewById(R.id.imgAddTN);
-        edtNoiDung = findViewById(R.id.edtCauHoiAddTN);
-        edtDapAnA = findViewById(R.id.edtDapAnAAddTN);
-        edtDapAnB = findViewById(R.id.edtDapAnBAddTN);
-        edtDapAnC = findViewById(R.id.edtDapAnCAddTN);
-        edtDapAnD = findViewById(R.id.edtDapAnDAddTN);
-        spnDapAnTrue = findViewById(R.id.spnDapAnTrueAddTN);
+        edtContent = findViewById(R.id.edtCauHoiAddTN);
+        edtAnswerA = findViewById(R.id.edtDapAnAAddTN);
+        edtAnswerB = findViewById(R.id.edtDapAnBAddTN);
+        edtAnswerC = findViewById(R.id.edtDapAnCAddTN);
+        edtAnswerD = findViewById(R.id.edtDapAnDAddTN);
+        spinnerCorrectAnswer = findViewById(R.id.spnDapAnTrueAddTN);
         repository = QuestionRepository.getInstance();
-        ArrayList<String> listDapAn = new ArrayList<>();
-        listDapAn.add("A");
-        listDapAn.add("B");
-        listDapAn.add("C");
-        listDapAn.add("D");
-        ArrayAdapter<String> dapAnAdapter = new ArrayAdapter<>(AddTracNghiemActivity.this,
-                R.layout.support_simple_spinner_dropdown_item, listDapAn);
-        spnDapAnTrue.setAdapter(dapAnAdapter);
-        idBTN = getIntent().getIntExtra("idBoTracNghiem", -1);
+        ArrayList<String> answerList = new ArrayList<>();
+        answerList.add("A");
+        answerList.add("B");
+        answerList.add("C");
+        answerList.add("D");
+        ArrayAdapter<String> answerAdapter = new ArrayAdapter<>(AddTracNghiemActivity.this,
+                R.layout.support_simple_spinner_dropdown_item, answerList);
+        spinnerCorrectAnswer.setAdapter(answerAdapter);
+        studySetId = getIntent().getIntExtra("idBoTracNghiem", -1);
         imgBack.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -53,22 +53,22 @@ public class AddTracNghiemActivity extends AppCompatActivity {
         imgAdd.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                String noidung = edtNoiDung.getText().toString().trim();
-                String dapanA = edtDapAnA.getText().toString().trim();
-                String dapanB = edtDapAnB.getText().toString().trim();
-                String dapanC = edtDapAnC.getText().toString().trim();
-                String dapanD = edtDapAnD.getText().toString().trim();
-                if (noidung.isEmpty() || dapanA.isEmpty() || dapanB.isEmpty()
-                        || dapanC.isEmpty() || dapanD.isEmpty()) {
+                String content = edtContent.getText().toString().trim();
+                String answerA = edtAnswerA.getText().toString().trim();
+                String answerB = edtAnswerB.getText().toString().trim();
+                String answerC = edtAnswerC.getText().toString().trim();
+                String answerD = edtAnswerD.getText().toString().trim();
+                if (content.isEmpty() || answerA.isEmpty() || answerB.isEmpty()
+                        || answerC.isEmpty() || answerD.isEmpty()) {
                     UiFeedback.showTransient(AddTracNghiemActivity.this,
                             getString(R.string.feedback_required_fields), false);
                     return;
                 }
-                String dapanTrue = String.valueOf(spnDapAnTrue.getSelectedItemPosition() + 1);
+                String correctAnswer = String.valueOf(spinnerCorrectAnswer.getSelectedItemPosition() + 1);
                 final AlertDialog loading = UiFeedback.showLoading(AddTracNghiemActivity.this,
                         R.string.feedback_saving);
-                repository.createTracNghiem(idBTN, noidung, dapanA, dapanB, dapanC, dapanD,
-                        dapanTrue, new QuestionRepository.DataCallback<Integer>() {
+                repository.createMultipleChoice(studySetId, content, answerA, answerB, answerC, answerD,
+                        correctAnswer, new QuestionRepository.DataCallback<Integer>() {
                             @Override
                             public void onSuccess(Integer data) {
                                 UiFeedback.dismiss(loading);

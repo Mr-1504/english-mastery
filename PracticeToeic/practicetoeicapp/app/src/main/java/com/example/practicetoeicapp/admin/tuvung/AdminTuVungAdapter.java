@@ -56,30 +56,30 @@ public class AdminTuVungAdapter extends BaseAdapter {
             holder = (ViewHolder) convertView.getTag();
         }
 
-        TuVung tuVung = list.get(position);
-        holder.title.setText(tuVung.getDapan());
+        TuVung vocabulary = list.get(position);
+        holder.title.setText(vocabulary.getAnswer());
         holder.edit.setOnClickListener(v -> {
             Intent intent = new Intent(context, EditTuVungActivity.class);
-            intent.putExtra("ID_TV", tuVung.getIdtu());
+            intent.putExtra("ID_TV", vocabulary.getVocabularyId());
             context.startActivity(intent);
         });
-        holder.delete.setOnClickListener(v -> confirmDelete(tuVung));
+        holder.delete.setOnClickListener(v -> confirmDelete(vocabulary));
         return convertView;
     }
 
-    private void confirmDelete(TuVung tuVung) {
+    private void confirmDelete(TuVung vocabulary) {
         new MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.admin_delete_title)
                 .setMessage(R.string.admin_delete_message)
                 .setNegativeButton(R.string.admin_cancel, null)
                 .setPositiveButton(R.string.admin_delete_confirm, (dialog, which) ->
-                        repository.deleteTuVung(tuVung.getIdtu(),
+                        repository.deleteVocabulary(vocabulary.getVocabularyId(),
                                 new QuestionRepository.DataCallback<Void>() {
                                     @Override
                                     public void onSuccess(Void data) {
                                         UiFeedback.showTransient((Activity) context,
                                                 context.getString(R.string.admin_delete_success), true);
-                                        reload(tuVung.getIdbo());
+                                        reload(vocabulary.getStudySetId());
                                     }
 
                                     @Override
@@ -91,8 +91,8 @@ public class AdminTuVungAdapter extends BaseAdapter {
                 .show();
     }
 
-    private void reload(int idBo) {
-        repository.loadTuVung(idBo, new QuestionRepository.DataCallback<List<TuVung>>() {
+    private void reload(int studySetId) {
+        repository.loadVocabulary(studySetId, new QuestionRepository.DataCallback<List<TuVung>>() {
             @Override
             public void onSuccess(List<TuVung> data) {
                 list.clear();
